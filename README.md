@@ -12,16 +12,20 @@ highest platform you reached; lose all 3 and the climb is over.
 Everyone carries a **sword**: click your mouse (or tap **SWING SWORD**) for a quick
 straight-forward Minecraft-style chop and knock other players back and up
 into the air.
-Your player name is saved on your device, and you need one to play.
-The instructions card scrolls on small screens.
+Your player name and best height are saved on your device, and you need a
+player name to play. The game opens on a main menu: **PLAY**, **HOW TO PLAY**
+(scrollable instructions), and **MULTIPLAYER**, with a way back to the main
+menu from the game-over screen.
 
 ## Multiplayer (browser, host approval)
 
 Peer-to-peer in the browser (WebRTC via the PeerJS public broker for
 signaling; no backend or database):
 
-1. Host: enter your player name, tap **Host a room**, share the 6-letter code.
-2. Friend: enter their player name and the code, tap **Ask to join**.
+1. Host: enter your player name on the main menu, tap **MULTIPLAYER**, then
+   **Host a room**, and share the 6-letter code.
+2. Friend: enter their player name, tap **MULTIPLAYER**, type the code, and
+   tap **Ask to join**.
 3. Host taps **Approve** or **Deny**. Only approved players join and see
    each other's climbers on the same tower. Everyone looks the same
    (orange jacket, teal cap, same sword) with the same walking animation.
@@ -32,6 +36,6 @@ signaling; no backend or database):
    (range, facing, cooldown), so only approved players can knock each
    other flying.
 
-Online accounts and the leaderboard live in the Muse version of Sky Climb.
+This website is the only version of Sky Climb; there are no online accounts.
 
 Managed via GitHub; Vercel deploys from this repository.

@@ -35,6 +35,21 @@
   #startBtn:hover,#restartBtn:hover{filter:brightness(1.05)}
   .tiny{font-size:12px; opacity:.75; text-align:center; margin-top:10px}
   #overlay.hidden{display:none}
+  .menuPanel.hidden{display:none}
+  #menuPanel{text-align:center}
+  .menuLogo{font-size:58px; line-height:1; margin:2px 0 8px}
+  #menuPanel h1{font-size:54px}
+  .menuTagline{font-size:16px !important}
+  #menuBest{display:inline-block; margin:14px 0 16px; padding:8px 14px; border-radius:999px; background:rgba(255,176,46,.16); border:1px solid rgba(255,176,46,.45); color:#ffd88a; font-weight:900}
+  #menuPanel .nameRow{text-align:left}
+  .menuStack{display:grid; gap:10px; margin-top:12px}
+  .menuBtn{width:100%; border:1px solid rgba(255,255,255,.22); border-radius:12px; padding:14px 16px; font-size:16px; font-weight:900; letter-spacing:.02em; cursor:pointer; background:rgba(255,255,255,.10); color:#fff; min-height:52px}
+  .menuBtn:hover{filter:brightness(1.15)}
+  .menuBtn.secondary{background:var(--accent2); color:#04150a; border:0}
+  #mpPlayBtn,#mainMenuBtn{width:100%; border:0; border-radius:12px; padding:15px 16px; font-size:17px; font-weight:900; letter-spacing:.02em; cursor:pointer; min-height:52px}
+  #mpPlayBtn{background:var(--accent); color:#1a1200; margin:2px 0 12px}
+  #mainMenuBtn{background:rgba(255,255,255,.12); color:#fff; border:1px solid rgba(255,255,255,.25); margin-top:12px}
+  .menuPanel h1{margin-top:6px}
   /* Touch controls */
   #touchControls{position:absolute; left:0; right:0; bottom:0; padding:0 14px calc(16px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); display:flex; justify-content:space-between; align-items:flex-end; pointer-events:none}
   .dpad{display:grid; grid-template-columns:52px 52px 52px; grid-template-rows:52px 52px 52px; gap:6px; pointer-events:auto}
@@ -127,8 +142,28 @@
 
   <div id="overlay">
     <div id="overlayCard">
-      <div style="font-size:12px; letter-spacing:.14em; font-weight:800; color:var(--accent2);">🎮 HOW HIGH CAN YOU GO?</div>
-      <h1>Jump up.<br/><em>Don't look down.</em></h1>
+      <section class="menuPanel" id="menuPanel" aria-label="Main menu">
+        <div style="font-size:12px; letter-spacing:.14em; font-weight:800; color:var(--accent2);">🎮 HOW HIGH CAN YOU GO?</div>
+        <div class="menuLogo" aria-hidden="true">🎮</div>
+        <h1>Sky <em>Climb</em></h1>
+        <p class="menuTagline">Jump up. <b style="color:#fff;">Don't look down.</b><br/>Climb through <b style="color:#fff;">100 mansions</b> all the way to <b style="color:#fff;">10,000 meters</b>.</p>
+        <div><span id="menuBest">🏆 Best height: 0 m</span></div>
+      <div class="nameRow">
+        <label for="playerNameInput">Player name (required)</label>
+        <input id="playerNameInput" type="text" maxlength="16" autocomplete="nickname" placeholder="Your name"/>
+        <button id="saveNameBtn" type="button">Save</button>
+      </div>
+        <button id="startBtn">▶ &nbsp;PLAY — START CLIMBING</button>
+        <div class="menuStack">
+          <button class="menuBtn" id="howBtn" type="button">📖 &nbsp;HOW TO PLAY</button>
+          <button class="menuBtn" id="mpMenuBtn" type="button">👥 &nbsp;MULTIPLAYER</button>
+        </div>
+        <div class="tiny">You need a player name to play. Your player name and best height are saved on this device.</div>
+      </section>
+
+      <section class="menuPanel hidden" id="howPanel" aria-label="How to play">
+        <div style="font-size:12px; letter-spacing:.14em; font-weight:800; color:var(--accent2);">🎮 SKY CLIMB</div>
+        <h1>How to <em>play</em></h1>
       <p>You're the little climber in the orange jacket and teal cap. Hop from platform to platform and climb as high as you can. There's a two-story mansion waiting for you at <b style="color:#fff;">100 meters</b>, and the same mansion again every 100 meters after that — <b style="color:#fff;">100 mansions</b> in all, all the way up to <b style="color:#fff;">10,000 meters</b>, each with its own sign. When you're near a mansion door, words on your screen tell you to press <b style="color:#fff;">D</b> (or tap OPEN DOOR) to open it — the gold trophy is right inside the door, easy to grab. You also carry a <b style="color:#fff;">sword</b>: click your mouse (or tap SWING SWORD) to swing it and knock other players flying! The tower is exactly the same every time you play, so you can learn every jump. You have <b style="color:#fff;">3 lives</b> (the hearts at the top). A bad fall costs one life and puts you back on the highest platform you reached — lose all 3 and the climb is over.</p>
       <div class="controlsGrid">
         <div><b>Walk &amp; Turn</b><br/><kbd>↑</kbd> forward &nbsp;<kbd>↓</kbd> back<br/><kbd>←</kbd> <kbd>→</kbd> turn left / right<br/><span style="opacity:.85">You walk where you face. Turn only with <kbd>←</kbd> <kbd>→</kbd>. On phone: use the D-pad — the side buttons turn you.</span></div>
@@ -136,11 +171,13 @@
         <div><b>Sword &amp; Camera</b><br/><span style="opacity:.85">Click your <b style="color:#fff;">mouse</b> to swing your sword — hit another player and they get knocked back and launched into the air! On phone, tap <b style="color:#fff;">SWING SWORD</b>. The camera stays fixed behind your climber and turns only when you turn with <kbd>←</kbd> <kbd>→</kbd>.</span></div>
         <div><b>Goal</b><br/>Land on the next platform above you and reach the mansions every 100 m — 100 mansions, up to 10,000 m! Near a mansion door, on-screen words tell you to press <kbd>D</kbd> (or tap OPEN DOOR) to open it, and the trophy is right inside the door. The tower never changes — every platform is in the same place every game. The higher you climb, the smaller and farther apart the platforms get — same distance for a stretch, then a bigger jump. No platform sits on top of another, so every jump moves sideways as well as up. Green platforms are steady, orange ones move side to side, and the small pink ones are tricky.</div>
       </div>
-      <div class="nameRow">
-        <label for="playerNameInput">Player name (required)</label>
-        <input id="playerNameInput" type="text" maxlength="16" autocomplete="nickname" placeholder="Your name"/>
-        <button id="saveNameBtn" type="button">Save</button>
-      </div>
+        <button class="menuBtn secondary backToMenuBtn" type="button">← &nbsp;BACK TO MAIN MENU</button>
+      </section>
+
+      <section class="menuPanel hidden" id="mpMenuPanel" aria-label="Multiplayer menu">
+        <div style="font-size:12px; letter-spacing:.14em; font-weight:800; color:var(--accent2);">🎮 SKY CLIMB</div>
+        <h1>Multi<em>player</em></h1>
+        <p>Host a room or ask to join a friend's room. The host approves every player before they can climb together.</p>
       <div class="mpBox" id="mpBox">
         <h3>👥 Multiplayer (host approval)</h3>
         <p>Host a room and share the code. Friends ask to join, and only people you approve can climb with you.</p>
@@ -151,8 +188,12 @@
         </div>
         <div id="mpStatus">Single player, or host / join a room.</div>
       </div>
-      <button id="startBtn">▶ &nbsp;START CLIMBING</button>
-      <div class="tiny">You need a player name to play. Walk with ↑, turn with ← → only, jump with Space, press D at a mansion door, click to swing your sword. Your player name is saved on this device.</div>
+        <button id="mpPlayBtn" type="button">▶ &nbsp;PLAY — START CLIMBING</button>
+        <button class="menuBtn secondary backToMenuBtn" type="button">← &nbsp;BACK TO MAIN MENU</button>
+        <div class="tiny">You need a player name to host or join. Set it on the main menu.</div>
+      </section>
+
+      <section class="menuPanel hidden" id="endPanel" aria-label="Game over"></section>
     </div>
   </div>
 
@@ -856,6 +897,7 @@
   var yaw=Math.PI, targetYaw=Math.PI; // player facing ONLY: forward = (sin(yaw), 0, cos(yaw)) -> +Z when yaw=0. Changed only by ← → / D-pad. The camera sits fixed behind this facing.
   var grounded=false, coyote=0, groundPlat=null;
   var heightM=0, bestM=0;
+  try{ bestM=Math.max(0, parseFloat(localStorage.getItem('skyclimb-best-m'))||0); }catch(e){}
   // __LIVES_START__
   var START_LIVES=3;
   function livesAfterFall(lives){ return Math.max(0, lives-1); }
@@ -975,9 +1017,15 @@
 
   var heightVal=document.getElementById('heightVal'), livesVal=document.getElementById('livesVal'), bestVal=document.getElementById('bestVal');
   function showLives(){ livesVal.textContent=heartsFor(lives); }
-  // Player name — saved on this device only (localStorage). Online
-  // accounts and the leaderboard live in the Muse version; this static
-  // Vercel copy has no backend, so the name does not follow you online.
+  function saveBestHeight(){
+    if(heightM>bestM) bestM=heightM;
+    try{ localStorage.setItem('skyclimb-best-m', String(Math.round(bestM))); }catch(e){}
+    bestVal.textContent=Math.round(bestM)+' m';
+    var mb=document.getElementById('menuBest');
+    if(mb) mb.textContent='🏆 Best height: '+Math.round(bestM)+' m';
+  }
+  // Player name — saved on this device only (localStorage); this static
+  // website has no backend, so the name does not follow you online.
   var playerName='';
   try{ playerName=(localStorage.getItem('skyclimb-player-name')||'').slice(0,16); }catch(e){}
   var playerNameVal=document.getElementById('playerNameVal');
@@ -1002,6 +1050,25 @@
   bindNameRow('playerNameInput','saveNameBtn');
   var toast=document.getElementById('toast');
   var overlay=document.getElementById('overlay'), overlayCard=document.getElementById('overlayCard');
+  // --- Main menu: main / how-to-play / multiplayer / end panels ---
+  var menuScreen='main';
+  function showMenu(screen){
+    menuScreen=screen;
+    var panels={main:'menuPanel', how:'howPanel', multiplayer:'mpMenuPanel', end:'endPanel'};
+    for(var key in panels){
+      var el=document.getElementById(panels[key]);
+      if(el) el.classList.toggle('hidden', key!==screen);
+    }
+    saveBestHeight();
+    overlay.classList.remove('hidden');
+    overlayCard.scrollTop=0;
+  }
+  function showMainMenu(){
+    state='title';
+    resetGame();
+    showMenu('main');
+    showToast('🎮 Main menu');
+  }
   var heightBar=document.getElementById('heightBar');
   // A house tick on the height bar for each house (100, 200, 300, 400 m),
   // placed by its share of the tower's full height. The tower is the same
@@ -1087,11 +1154,13 @@
     }
     if(playerName) return true;
     showToast('Enter a player name first!');
-    var input=inputs[0]||inputs[1];
+    if(state==='title' && menuScreen!=='main') showMenu('main');
+    var input=(state==='over' && inputs[1]) ? inputs[1] : (inputs[0]||inputs[1]);
     if(input){ input.focus(); input.style.outline='2px solid #fb7185'; setTimeout(function(){ input.style.outline=''; },1600); }
     return false;
   }
   function startGame(){
+    if(state==='title' && menuScreen==='how') return; // reading instructions; use Back first
     if(window.__mpBlocksChimet && window.__mpBlocksChimet()){ showToast('Waiting for the host to approve you…'); return; }
     if(!requirePlayerName()) return;
     ensureAudio();
@@ -1102,22 +1171,31 @@
   }
   function gameOver(reason){
     state='over'; sFall();
-    if(heightM>bestM) bestM=heightM;
-    bestVal.textContent=Math.round(bestM)+' m';
-    overlayCard.innerHTML=
+    saveBestHeight();
+    document.getElementById('endPanel').innerHTML=
       '<div style="font-size:12px; letter-spacing:.14em; font-weight:800; color:#fb7185;">'+(reason==='win'?'YOU REACHED THE TOP!':'OUT OF LIVES!')+'</div>'+
       '<h1 style="margin-top:6px;">'+(reason==='win'?'Top of<br/><em>the tower!</em>':'So close.<br/><em>Climb again?</em>')+'</h1>'+
       '<p>You reached <b style="color:#fff;">'+Math.round(heightM)+' m</b>. '+(reason==='win'?'You reached the platform at the very top. Amazing climbing!':(highestHouseM?'You made it to the mansion at '+highestHouseM+' m! ':'')+'The next platform is waiting — watch the moving ones, they slide side to side.')+'</p>'+
       '<div class="controlsGrid"><div><b>Walk / Turn</b><br/><kbd>↑</kbd><kbd>↓</kbd> walk &nbsp;<kbd>←</kbd><kbd>→</kbd> turn<br/>Turn only with arrow keys</div><div><b>Restart</b><br/>Press <kbd>SPACE</kbd> to play again<br/><span style="opacity:.85">Space jumps while you play, and restarts here.</span></div><div><b>Camera</b><br/>Fixed behind you in third-person — it turns only when you turn with <kbd>←</kbd><kbd>→</kbd></div><div><b>Best height</b><br/>'+Math.round(bestM)+' m</div></div>'+
       '<div class="nameRow"><label for="playerNameInput2">Player name (required)</label><input id="playerNameInput2" type="text" maxlength="16" autocomplete="nickname" placeholder="Your name"/><button id="saveNameBtn2" type="button">Save</button></div>'+
       '<button id="restartBtn">↻ &nbsp;PLAY AGAIN</button>'+
-      '<div class="tiny">Press <b>SPACE</b> to restart &nbsp;•&nbsp; Your best height this session: '+Math.round(bestM)+' m</div>';
-    overlay.classList.remove('hidden');
+      '<button id="mainMenuBtn" type="button">🎮 &nbsp;MAIN MENU</button>'+
+      '<div class="tiny">Press <b>SPACE</b> to restart &nbsp;•&nbsp; Your best height: '+Math.round(bestM)+' m</div>';
+    showMenu('end');
     var rb=document.getElementById('restartBtn');
     if(rb) rb.addEventListener('click', startGame);
+    var mmb=document.getElementById('mainMenuBtn');
+    if(mmb) mmb.addEventListener('click', showMainMenu);
     bindNameRow('playerNameInput2','saveNameBtn2');
   }
   document.getElementById('startBtn').addEventListener('click', startGame);
+  document.getElementById('mpPlayBtn').addEventListener('click', startGame);
+  document.getElementById('howBtn').addEventListener('click', function(){ ensureAudio(); showMenu('how'); });
+  document.getElementById('mpMenuBtn').addEventListener('click', function(){ ensureAudio(); showMenu('multiplayer'); });
+  Array.prototype.forEach.call(document.querySelectorAll('.backToMenuBtn'), function(btn){
+    btn.addEventListener('click', function(){ showMenu('main'); });
+  });
+  showMenu('main');
 
   // --- Mansion doors: D key or the DOOR button toggles the nearest door ---
   function nearestMansion(maxD){
@@ -1191,6 +1269,7 @@
     if(e.target && (e.target.tagName==='INPUT' || e.target.tagName==='TEXTAREA')) return; // typing a player name
     if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].indexOf(e.code)>=0) e.preventDefault();
     keys[e.code]=true;
+    if(e.code==='Escape' && state==='title' && menuScreen!=='main'){ showMenu('main'); return; }
     if(e.code==='KeyD' && !e.repeat) toggleNearestDoor();
     if(e.code==='Space' && !e.repeat){
       if(state==='playing') tryJump();       // Space = jump during play
@@ -2288,7 +2367,12 @@
                    swordSwingPose:swordSwingPose, swingAnimSeconds:SWING_ANIM_SECONDS,
                    doorPromptText:doorPromptText, doorButtonText:doorButtonText, trophyInReach:trophyInReach};
   window.__gameTest={mansions:mansions, platforms:platforms, housePlats:housePlats,
-                     getState:function(){ return state; }};
+                     getState:function(){ return state; },
+                     showMenu:showMenu, showMainMenu:showMainMenu,
+                     getMenuScreen:function(){ return menuScreen; },
+                     startGame:startGame, gameOver:gameOver,
+                     requirePlayerName:requirePlayerName,
+                     getBest:function(){ return bestM; }};
 
   resize();
   // initial camera
