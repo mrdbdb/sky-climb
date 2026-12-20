@@ -623,9 +623,14 @@
     var glowDisc=new THREE.Mesh(new THREE.CircleGeometry(0.95,28),
       new THREE.MeshBasicMaterial({color:0xffc81a, transparent:true, opacity:0.22, depthWrite:false, fog:false}));
     glowDisc.rotation.x=-Math.PI/2; glowDisc.position.y=0.05; trophy.add(glowDisc);
-    var ped=new THREE.Mesh(new THREE.CylinderGeometry(0.42,0.5,0.45,14), matTrim);
-    ped.position.y=0.23; ped.castShadow=true; trophy.add(ped);
-    var cup=new THREE.Group(); cup.position.y=0.45; cup.scale.set(1.35,1.35,1.35); trophy.add(cup);
+    var ped=new THREE.Mesh(new THREE.CylinderGeometry(0.5,0.6,0.55,14), matTrim);
+    ped.position.y=0.28; ped.castShadow=true; trophy.add(ped);
+    // Golden light beam + glow so the trophy is unmissable through the doorway
+    var beam=new THREE.Mesh(new THREE.CylinderGeometry(0.55,0.85,3.2,16,1,true),
+      new THREE.MeshBasicMaterial({color:0xffd94d, transparent:true, opacity:0.18, depthWrite:false, side:THREE.DoubleSide, fog:false}));
+    beam.position.y=1.9; trophy.add(beam);
+    var tGlow=new THREE.PointLight(0xffc81a, 1.1, 7); tGlow.position.y=1.5; trophy.add(tGlow);
+    var cup=new THREE.Group(); cup.position.y=0.55; cup.scale.set(1.9,1.9,1.9); trophy.add(cup);
     var cupBase=new THREE.Mesh(new THREE.CylinderGeometry(0.3,0.34,0.12,14), matGold); cupBase.position.y=0.06; cup.add(cupBase);
     var cupStem=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.13,0.3,10), matGold); cupStem.position.y=0.27; cup.add(cupStem);
     var cupBowl=new THREE.Mesh(new THREE.CylinderGeometry(0.44,0.2,0.58,16), matGold); cupBowl.position.y=0.7; cupBowl.castShadow=true; cup.add(cupBowl);
@@ -1615,7 +1620,7 @@
         if(Math.abs(mn.baseY-pos.y)>70) continue;
         var targetRot=mn.open?-1.85:0;
         mn.doorPivot.rotation.y+=(targetRot-mn.doorPivot.rotation.y)*Math.min(1,dt*7);
-        if(!mn.collected) mn.trophy.rotation.y+=dt*1.8;
+        if(!mn.collected){ mn.trophy.rotation.y+=dt*1.8; mn.trophy.position.y=0.1+Math.sin(timeSec*2.4+mn.heightM)*0.09; }
       }
       if(state==='playing'){
         if(grounded){
