@@ -399,7 +399,7 @@
     var pommel=new THREE.Mesh(new THREE.SphereGeometry(0.065,10,8), matGold);
     pommel.position.y=-0.20; grp.add(pommel);
     grp.position.set(0,-0.52,0.04);
-    grp.rotation.x=1.20; grp.rotation.z=0.12; // blade faces forward, angled up in the right hand
+    grp.rotation.x=1.20; grp.rotation.z=0; // blade points straight forward (+Z, the facing direction), angled up — zero sideways tilt
     return grp;
   }
   var localSword=makeSword(); armR.add(localSword); armR.userData.sword=localSword;
@@ -478,11 +478,12 @@
   // same for 10 platforms, then steps up to the next distance. (Same rng()
   // calls as before, so the tower is still exactly the same every run.)
   function stageT(i){ var stage=Math.min(8, Math.floor((i-1)/10)); return stage/8; } // 0 for platforms 1–10, 1/8 for 11–20, … 1 at the top
-  // Vertical gap for the jump from platform i-1 up to platform i: 2.8 in the first stretch -> 4.1 in the last
-  function vertGapFor(i){ return 2.8 + stageT(i)*1.3; }
-  // Horizontal step (centre-to-centre) for platform i: ~4.7 in the first stretch -> ~8.9 in the
-  // last, the same distance all through each stretch (just ±0.25 of jitter so it doesn't feel stamped out)
-  function horizStepFor(i){ return (4.7 + stageT(i)*4.2) + (rng()-0.5)*0.5; }
+  // Vertical gap for the jump from platform i-1 up to platform i: 2.75 in the first stretch -> 3.9 in the last
+  // (a tiny bit smaller than the old 2.8 -> 4.1, so the hardest jumps up top are a little kinder)
+  function vertGapFor(i){ return 2.75 + stageT(i)*1.15; }
+  // Horizontal step (centre-to-centre) for platform i: ~4.6 in the first stretch -> ~8.4 in the
+  // last (was ~4.7 -> ~8.9), the same distance all through each stretch (just ±0.25 of jitter so it doesn't feel stamped out)
+  function horizStepFor(i){ return (4.6 + stageT(i)*3.8) + (rng()-0.5)*0.5; }
   // --- The same house every 100 meters ---
   // Displayed height is feetY * 1.4, so a house deck whose top sits at
   // heightM / 1.4 world units reads exactly heightM on the HUD when you
@@ -744,22 +745,27 @@
   for(var ok2=1;ok2*0.16<=Math.PI+0.001;ok2++){ SPOT_OFFSETS.push(ok2*0.16); SPOT_OFFSETS.push(-ok2*0.16); }
   function chooseSpot(px,pz,ang,step,stepOpts,w,mrange,axes,isHouse,y,placed){
     var bound=isHouse?34:35;
-    // placed is in climbing order. Early on, check every platform; once
-    // the tower is tall, only platforms within 30 units vertically can
-    // be landed on / jumped into, so only those need the clear check
-    // (keeps generating 100 mansions fast).
+    // placed is in climbing order. Only platforms within 24 units
+    // vertically can be landed on / jumped into, so only those need
+    // the clear check (keeps generating 100 mansions fast, and stops
+    // platforms far below — which the tower legitimately passes over
+    // again — from blocking every spot on the circle).
     var pStart=0;
-    if(placed.length>90){ while(pStart<placed.length && y-placed[pStart].y>24) pStart++; }
+    while(pStart<placed.length && y-placed[pStart].y>24) pStart++;
     var margins=[0.45,0.15,0];
     for(var mi=0;mi<margins.length;mi++){
       var margin=margins[mi], best=null;
       for(var ai=0;ai<axes.length;ai++){
         var axis=axes[ai];
         var effW=axis==='x'?w+2*mrange:w, effD=axis==='x'?w:w+2*mrange;
-        for(var si=0;si<stepOpts.length;si++){
-          var st=stepOpts[si];
-          for(var oi=0;oi<SPOT_OFFSETS.length;oi++){
-            var off=SPOT_OFFSETS[oi], a=ang+off;
+        // Direction first, then step length: when several step lengths are
+        // allowed (around a mansion), a spot straight ahead at a slightly
+        // longer step beats a shorter step off to the side or behind you,
+        // so mansion exits stay in the lane you arrived on.
+        for(var oi=0;oi<SPOT_OFFSETS.length;oi++){
+          var off=SPOT_OFFSETS[oi], a=ang+off;
+          for(var si=0;si<stepOpts.length;si++){
+            var st=stepOpts[si];
             var cx=px+Math.cos(a)*st, cz=pz+Math.sin(a)*st;
             if(Math.abs(cx)>bound || Math.abs(cz)>bound) continue;
             var clear=true;
@@ -785,10 +791,10 @@
     for(var ai2=0;ai2<axes.length;ai2++){
       var axis2=axes[ai2];
       var effW2=axis2==='x'?w+2*mrange:w, effD2=axis2==='x'?w:w+2*mrange;
-      for(var si2=0;si2<stepOpts.length;si2++){
-        var st2=stepOpts[si2];
-        for(var oi2=0;oi2<SPOT_OFFSETS.length;oi2++){
-          var off2=SPOT_OFFSETS[oi2], a2=ang+off2;
+      for(var oi2=0;oi2<SPOT_OFFSETS.length;oi2++){
+        var off2=SPOT_OFFSETS[oi2], a2=ang+off2;
+        for(var si2=0;si2<stepOpts.length;si2++){
+          var st2=stepOpts[si2];
           var cx2=px+Math.cos(a2)*st2, cz2=pz+Math.sin(a2)*st2;
           if(Math.abs(cx2)>35 || Math.abs(cz2)>35) continue;
           var clear2=true;
@@ -821,28 +827,47 @@
     var placed=[{x:0,z:0,y:0,w:5.2,effW:5.2,effD:5.2}];
     var px=0,pz=0,py=0;
     var nextHouseM=HOUSE_EVERY_M, houseAng=0, prevWasHouse=false, platsAfterTopHouse=0;
+    var platsSinceHouse=99; // 1 = first platform after a mansion deck, 2 = the next one
     for(var i=1;i<TOTAL_PLAT;i++){
+      platsSinceHouse++;
       var t=stageT(i); // stretch-based: same for 10 platforms, then steps up
+      // Leaving a mansion should be easy, not the hardest jump on the
+      // tower: the first platform past the deck sits lower (rise capped
+      // at 2.6 instead of up to 3.9) and the second one is capped too.
+      var vgap=vertGapFor(i);
+      if(platsSinceHouse===1) vgap=Math.min(vgap,2.6);
+      else if(platsSinceHouse===2) vgap=Math.min(vgap,3.1);
       // The step that crosses each hundred meters becomes a house deck
       // instead: its top is exactly that height (100, then 200, 300,
-      // 400), and it's a wide deck a full jump from the platform below
-      // (and the next platform is a full jump beyond it, continuing the
-      // same direction) so each house works as a rest stop.
+      // 400), and it's a wide deck a comfortable jump from the platform
+      // below (and the next platform is a closer, lower jump beyond it,
+      // continuing the same direction) so each house works as a rest stop.
       var houseTopY=nextHouseM/1.4;
-      var isHouse=(py+0.275<houseTopY) && (py+vertGapFor(i)+0.275>=houseTopY);
-      // Y is cumulative: each platform sits vertGapFor(i) above the PREVIOUS one,
+      // Arriving at a mansion should be easy too: if the jump onto the
+      // deck would rise more than 2.6, first put a stepping platform
+      // exactly 2.6 below the deck top, so the final jump up onto the
+      // deck is always a comfortable one.
+      var approachStep=false;
+      if(platsSinceHouse>2 && py+0.275<houseTopY && py+vgap+0.275>=houseTopY && houseTopY-(py+0.275)>2.65){
+        approachStep=true;
+        vgap=(houseTopY-2.55)-(py+0.275); // land 2.55 below the deck (not exactly 2.6, so this can't retrigger)
+      }
+      var isHouse=(py+0.275<houseTopY) && (py+vgap+0.275>=houseTopY);
+      // Y is cumulative: each platform sits vgap above the PREVIOUS one,
       // so the rise itself grows with height (not a single constant gap for the whole tower)
-      if(isHouse) py=houseTopY-0.275; else py+=vertGapFor(i);
+      if(isHouse) py=houseTopY-0.275; else py+=vgap;
       var y=py;
       // Horizontal distance also grows with height — same direction bias for the first 5,
       // but their step size still comes from the progressive horizStepFor(i)
       var ang, step=horizStepFor(i);
       if(i<=5){ ang=Math.atan2(-1,-0.35)+(rng()-0.5)*0.8; }
       else { ang=rng()*Math.PI*2; }
-      if(isHouse){ step=9.2; }
-      if(prevWasHouse){ step=Math.max(step,9.2); ang=houseAng+(rng()-0.5)*0.7; }
+      if(isHouse){ step=8.6; }
+      if(prevWasHouse){ step=8.6; ang=houseAng+(rng()-0.5)*0.5; }
+      else if(platsSinceHouse===2){ step=Math.min(step,7.8); ang=houseAng+(rng()-0.5)*0.9; }
+      else if(approachStep){ step=Math.min(step,7.8); }
       var prevPlat=platforms[platforms.length-1];
-      if(!isHouse && !prevWasHouse){
+      if(!isHouse && platsSinceHouse>2){
         // Keep the tower roughly over the island by steering the direction back
         // toward the centre when it wanders far out. Steering changes only the
         // direction, never the step length, so each stretch's set distance
@@ -861,15 +886,20 @@
       // keeps their whole slide path clear of the other platforms.
       var kind='normal', w;
       if(isHouse){ kind='house'; w=10; }
+      else if(platsSinceHouse<=2 || approachStep){ kind='normal'; w=platsSinceHouse===1?3.4:3.2; } // big, steady landing pads around a mansion — never small or moving
       else if(i>10 && i%7===0){ kind='moving'; w=3.2-t*0.7; }   // 3.1 low down -> 2.5 at the top
       else if(i>16 && i%5===0){ kind='small'; w=2.3-t*0.5; }    // 2.2 -> 1.8
       else { w=3.6-t*1.1; }                                     // 3.6 -> 2.5
       var mrange=kind==='moving' ? 2.3+t*1.5 : 0;
       var axes=kind==='moving' ? ['x','z'] : ['x'];
-      // Around a house the jump length may flex a little (8.8–11.3) so
-      // the big deck itself never lands on top of an earlier platform;
-      // everywhere else the stretch's set distance stays exact.
-      var stepOpts=(isHouse||prevWasHouse) ? [9.2,8.8,9.9,10.6,11.3] : [step];
+      // Around a house the jump length may flex a little (8.6–9.9,
+      // closer than the old 8.8–11.3) so the big deck itself never lands
+      // on top of an earlier platform; the second platform after a
+      // mansion may flex up a touch to clear footprints. Everywhere
+      // else the stretch's set distance stays exact.
+      var stepOpts=(isHouse||prevWasHouse) ? [8.6,9.2,9.9]
+                 : (platsSinceHouse===2 || approachStep) ? [step,step+0.4,step+0.8]
+                 : [step];
       var spot=chooseSpot(px,pz,ang,step,stepOpts,w,mrange,axes,isHouse,y,placed);
       px=spot.x; pz=spot.z;
       if(isHouse) houseAng=spot.ang; // the climb continues the way you actually arrived
@@ -883,6 +913,7 @@
         housePlats.push(plat);
         buildHouse(plat, prevPlat, Math.cos(spot.ang), Math.sin(spot.ang), nextHouseM);
         nextHouseM+=HOUSE_EVERY_M; // the same house again at the next hundred
+        platsSinceHouse=0;
       }
       prevWasHouse=isHouse;
       // Past the 100th mansion (10,000 m) the tower ends a few platforms
@@ -927,15 +958,19 @@
   var SWING_ANIM_SECONDS=0.24;
   function swordSwingPose(progress){
     // Straight-forward chop, like chopping something in front of you:
-    // the right arm raises the sword up in front, chops straight down
-    // ahead of the player, then snaps back to the forward idle hold.
-    // No sideways/across-body motion at all.
+    // the right arm raises the sword up in front (blade still pointing
+    // forward, never back over the head), chops straight down ahead of
+    // the player — tip travelling forward and down in the facing
+    // direction — then snaps back to the forward idle hold.
+    // Rotation is about X only (armY/armZ/swordZ stay 0), so there is
+    // no sideways/across-body motion at all: the blade stays in the
+    // vertical plane the player is facing.
     var p=Math.max(0,Math.min(1,progress||0));
     function seg(a,b,t){ t=Math.max(0,Math.min(1,t)); t=t*t*(3-2*t); return a+(b-a)*t; }
     var armX, swordX;
-    if(p<0.30){ var t=p/0.30; armX=seg(0,-1.85,t); swordX=seg(0,-0.55,t); }
-    else if(p<0.58){ var t2=(p-0.30)/0.28; armX=seg(-1.85,-0.55,t2); swordX=seg(-0.55,0.25,t2); }
-    else { var t3=(p-0.58)/0.42; armX=seg(-0.55,0,t3); swordX=seg(0.25,0,t3); }
+    if(p<0.30){ var t=p/0.30; armX=seg(0,-1.45,t); swordX=seg(0,0.75,t); }
+    else if(p<0.58){ var t2=(p-0.30)/0.28; armX=seg(-1.45,-0.15,t2); swordX=seg(0.75,0.45,t2); }
+    else { var t3=(p-0.58)/0.42; armX=seg(-0.15,0,t3); swordX=seg(0.45,0,t3); }
     return {armX:armX, armY:0, armZ:0, swordX:swordX, swordZ:0};
   }
   function applySwordSwing(arm,progress){
@@ -946,14 +981,14 @@
     var sword=arm.userData&&arm.userData.sword;
     if(sword){
       sword.rotation.x=1.20+pose.swordX;
-      sword.rotation.z=0.12+pose.swordZ;
+      sword.rotation.z=pose.swordZ;
     }
   }
   function resetSwordSwing(arm){
     arm.rotation.y=0;
     arm.rotation.z=0;
     var sword=arm.userData&&arm.userData.sword;
-    if(sword){ sword.rotation.x=1.20; sword.rotation.z=0.12; }
+    if(sword){ sword.rotation.x=1.20; sword.rotation.z=0; }
   }
   function swordKnock(ax,ay,az,ayaw,bx,by,bz){
     // Returns the knockback velocity for a victim at (bx,by,bz) hit by an
