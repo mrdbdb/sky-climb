@@ -47,7 +47,7 @@
   #jumpTouch.held{filter:brightness(1.1); transform:scale(.95)}
   #doorTouch{width:104px; min-height:52px; border-radius:14px !important; font-size:13px !important; letter-spacing:.03em; line-height:1.1}
   #doorTouch.held{background:var(--accent); color:#111}
-  #swingTouch{width:84px; min-height:52px; border-radius:14px !important; font-size:14px !important; letter-spacing:.04em}
+  #swingTouch{width:104px; min-height:52px; border-radius:14px !important; font-size:13px !important; letter-spacing:.03em; line-height:1.1}
   #swingTouch.held{background:var(--accent); color:#111}
   #doorPrompt{position:absolute; left:50%; bottom:150px; transform:translateX(-50%); background:rgba(8,20,32,.92); border:2px solid var(--accent); color:#fff; padding:10px 18px; border-radius:999px; font-size:17px; font-weight:900; letter-spacing:.02em; opacity:0; transition:opacity .18s; pointer-events:none; white-space:nowrap; z-index:35; box-shadow:0 8px 24px rgba(0,0,0,.4)}
   #doorPrompt.show{opacity:1}
@@ -129,11 +129,11 @@
     <div id="overlayCard">
       <div style="font-size:12px; letter-spacing:.14em; font-weight:800; color:var(--accent2);">🎮 HOW HIGH CAN YOU GO?</div>
       <h1>Jump up.<br/><em>Don't look down.</em></h1>
-      <p>You're the little climber in the orange jacket and teal cap. Hop from platform to platform and climb as high as you can. There's a two-story mansion waiting for you at <b style="color:#fff;">100 meters</b>, and the same mansion again every 100 meters after that — <b style="color:#fff;">100 mansions</b> in all, all the way up to <b style="color:#fff;">10,000 meters</b>, each with its own sign. When you're near a mansion door, words on your screen tell you to press <b style="color:#fff;">D</b> (or tap OPEN DOOR) to open it — the gold trophy is right inside the door, easy to grab. You also carry a <b style="color:#fff;">sword</b>: click your mouse (or tap SWING) to swing it and knock other players flying! The tower is exactly the same every time you play, so you can learn every jump. You have <b style="color:#fff;">3 lives</b> (the hearts at the top). A bad fall costs one life and puts you back on the highest platform you reached — lose all 3 and the climb is over.</p>
+      <p>You're the little climber in the orange jacket and teal cap. Hop from platform to platform and climb as high as you can. There's a two-story mansion waiting for you at <b style="color:#fff;">100 meters</b>, and the same mansion again every 100 meters after that — <b style="color:#fff;">100 mansions</b> in all, all the way up to <b style="color:#fff;">10,000 meters</b>, each with its own sign. When you're near a mansion door, words on your screen tell you to press <b style="color:#fff;">D</b> (or tap OPEN DOOR) to open it — the gold trophy is right inside the door, easy to grab. You also carry a <b style="color:#fff;">sword</b>: click your mouse (or tap SWING SWORD) to swing it and knock other players flying! The tower is exactly the same every time you play, so you can learn every jump. You have <b style="color:#fff;">3 lives</b> (the hearts at the top). A bad fall costs one life and puts you back on the highest platform you reached — lose all 3 and the climb is over.</p>
       <div class="controlsGrid">
         <div><b>Walk &amp; Turn</b><br/><kbd>↑</kbd> forward &nbsp;<kbd>↓</kbd> back<br/><kbd>←</kbd> <kbd>→</kbd> turn left / right<br/><span style="opacity:.85">You walk where you face. Turn only with <kbd>←</kbd> <kbd>→</kbd>. On phone: use the D-pad — the side buttons turn you.</span></div>
         <div><b>Jump</b><br/><kbd>SPACE</kbd> to jump<br/><span style="opacity:.85">Hold <kbd>↑</kbd> to leap forward — turn with <kbd>←</kbd> <kbd>→</kbd> even in the air. On phone: hold a D-pad button with one finger and tap JUMP with another — they work at the same time. You have 3 lives: a bad fall costs a heart and respawns you on your highest platform. Lose all 3 hearts and press <kbd>SPACE</kbd> to restart with 3 fresh lives.</span></div>
-        <div><b>Sword &amp; Camera</b><br/><span style="opacity:.85">Click your <b style="color:#fff;">mouse</b> to swing your sword — hit another player and they get knocked back and launched into the air! On phone, tap <b style="color:#fff;">SWING</b>. The camera stays fixed behind your climber and turns only when you turn with <kbd>←</kbd> <kbd>→</kbd>.</span></div>
+        <div><b>Sword &amp; Camera</b><br/><span style="opacity:.85">Click your <b style="color:#fff;">mouse</b> to swing your sword — hit another player and they get knocked back and launched into the air! On phone, tap <b style="color:#fff;">SWING SWORD</b>. The camera stays fixed behind your climber and turns only when you turn with <kbd>←</kbd> <kbd>→</kbd>.</span></div>
         <div><b>Goal</b><br/>Land on the next platform above you and reach the mansions every 100 m — 100 mansions, up to 10,000 m! Near a mansion door, on-screen words tell you to press <kbd>D</kbd> (or tap OPEN DOOR) to open it, and the trophy is right inside the door. The tower never changes — every platform is in the same place every game. The higher you climb, the smaller and farther apart the platforms get — same distance for a stretch, then a bigger jump. No platform sits on top of another, so every jump moves sideways as well as up. Green platforms are steady, orange ones move side to side, and the small pink ones are tricky.</div>
       </div>
       <div class="nameRow">
@@ -179,7 +179,7 @@
       <div class="empty"></div><div class="empty"></div><div class="empty"></div>
     </div>
     <div class="actionBtns">
-      <button id="swingTouch" aria-label="Swing your sword">⚔️ SWING</button>
+      <button id="swingTouch" aria-label="Swing sword">⚔️ SWING SWORD</button>
       <button id="doorTouch" aria-label="Open door">OPEN DOOR</button>
       <button id="jumpTouch">JUMP</button>
     </div>
@@ -339,7 +339,7 @@
   var armR=makeArm(-0.48); // player's right hand (model faces +Z)
   var armL=makeArm(0.48);
   // Sword in the right hand — every player (local and remote) holds the
-  // same one. Click the mouse (or tap SWING) to swing it.
+  // same one. Click the mouse (or tap SWING SWORD) to swing it.
   function makeSword(){
     var grp=new THREE.Group();
     var bladeMat=new THREE.MeshStandardMaterial({color:0xdfe9f2, roughness:0.25, metalness:0.85, emissive:0x334455, emissiveIntensity:0.35});

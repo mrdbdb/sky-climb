@@ -9,7 +9,7 @@ on-screen words tell you to press **D** (or tap **OPEN DOOR**) to open it, and t
 gold trophy is right inside the door, easy to grab.
 You have 3 lives (hearts): a bad fall costs one and respawns you on the
 highest platform you reached; lose all 3 and the climb is over.
-Everyone carries a **sword**: click your mouse (or tap **SWING**) for a quick
+Everyone carries a **sword**: click your mouse (or tap **SWING SWORD**) for a quick
 Minecraft-style chop across the front and knock other players back and up
 into the air.
 Your player name is saved on your device, and you need one to play.
