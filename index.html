@@ -64,6 +64,8 @@
   #doorTouch.held{background:var(--accent); color:#111}
   #swingTouch{width:104px; min-height:52px; border-radius:14px !important; font-size:13px !important; letter-spacing:.03em; line-height:1.1}
   #swingTouch.held{background:var(--accent); color:#111}
+  #menuTouch{width:104px; min-height:52px; border-radius:14px !important; font-size:13px !important; letter-spacing:.03em; line-height:1.1}
+  #menuTouch.held{background:var(--accent); color:#111}
   #doorPrompt{position:absolute; left:50%; bottom:150px; transform:translateX(-50%); background:rgba(8,20,32,.92); border:2px solid var(--accent); color:#fff; padding:10px 18px; border-radius:999px; font-size:17px; font-weight:900; letter-spacing:.02em; opacity:0; transition:opacity .18s; pointer-events:none; white-space:nowrap; z-index:35; box-shadow:0 8px 24px rgba(0,0,0,.4)}
   #doorPrompt.show{opacity:1}
   @media (max-width:640px){ #doorPrompt{bottom:196px; font-size:15px; padding:9px 14px} }
@@ -220,6 +222,7 @@
       <div class="empty"></div><div class="empty"></div><div class="empty"></div>
     </div>
     <div class="actionBtns">
+      <button id="menuTouch" aria-label="Main menu">🎮 MAIN MENU</button>
       <button id="swingTouch" aria-label="Swing sword">⚔️ SWING SWORD</button>
       <button id="doorTouch" aria-label="Open door">OPEN DOOR</button>
       <button id="jumpTouch">JUMP</button>
@@ -1435,6 +1438,37 @@
   swingBtn.addEventListener('click',function(){
     if(performance.now()-lastSwingPressAt<400) return;
     ensureAudio(); trySwing();
+  });
+  // MAIN MENU button — independent press, like DOOR/SWING/JUMP, so it
+  // never cancels a held D-pad walk/turn. Returns to the main menu and
+  // resets the run; multiplayer room state is untouched.
+  var menuBtn=document.getElementById('menuTouch');
+  var lastMenuPressAt=0;
+  function pressMenu(){
+    lastMenuPressAt=performance.now();
+    menuBtn.classList.add('held');
+    if(state==='playing') showMainMenu();
+  }
+  function releaseMenu(){ menuBtn.classList.remove('held'); }
+  if(hasPointerEvents){
+    menuBtn.addEventListener('pointerdown',function(e){
+      e.preventDefault(); e.stopPropagation();
+      try{ menuBtn.setPointerCapture(e.pointerId); }catch(err){}
+      pressMenu();
+    });
+    menuBtn.addEventListener('pointerup',function(e){ e.preventDefault(); releaseMenu(); });
+    menuBtn.addEventListener('pointercancel',releaseMenu);
+    menuBtn.addEventListener('lostpointercapture',releaseMenu);
+  } else {
+    menuBtn.addEventListener('touchstart',function(e){ e.preventDefault(); pressMenu(); },{passive:false});
+    menuBtn.addEventListener('touchend',function(e){ e.preventDefault(); releaseMenu(); },{passive:false});
+    menuBtn.addEventListener('touchcancel',releaseMenu);
+  }
+  menuBtn.addEventListener('contextmenu',function(e){ e.preventDefault(); });
+  menuBtn.addEventListener('click',function(e){
+    e.stopPropagation();
+    if(performance.now()-lastMenuPressAt<400) return;
+    if(state==='playing') showMainMenu();
   });
   // Click fallback (mouse / keyboard activation of the button). Deduped against
   // the pointerdown/touchstart press above, which the browser follows with a
