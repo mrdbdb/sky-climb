@@ -336,8 +336,8 @@
     player.add(pivot);
     return pivot;
   }
-  var armL=makeArm(-0.48);
-  var armR=makeArm(0.48);
+  var armR=makeArm(-0.48); // player's right hand (model faces +Z)
+  var armL=makeArm(0.48);
   // Sword in the right hand — every player (local and remote) holds the
   // same one. Click the mouse (or tap SWING) to swing it.
   function makeSword(){
@@ -355,7 +355,7 @@
     var pommel=new THREE.Mesh(new THREE.SphereGeometry(0.065,10,8), matGold);
     pommel.position.y=-0.20; grp.add(pommel);
     grp.position.set(0,-0.52,0.04);
-    grp.rotation.x=-0.55; grp.rotation.z=-0.25;
+    grp.rotation.x=-0.55; grp.rotation.z=0.25; // angled in the right hand
     return grp;
   }
   var localSword=makeSword(); armR.add(localSword); armR.userData.sword=localSword;
@@ -879,10 +879,10 @@
     var arc=Math.sin(Math.sqrt(p)*Math.PI);
     return {
       armX:-1.38*arc,  // arm chops forward in front, not overhead
-      armY:0.62*arc,   // shoulder twists across the body
-      armZ:-0.78*arc,  // right hand sweeps toward/through the centre
+      armY:-0.62*arc,  // right shoulder twists across the body
+      armZ:0.78*arc,   // right hand sweeps toward/through the centre
       swordX:-0.72*arc,
-      swordZ:0.48*arc
+      swordZ:-0.48*arc
     };
   }
   function applySwordSwing(arm,progress){
@@ -893,14 +893,14 @@
     var sword=arm.userData&&arm.userData.sword;
     if(sword){
       sword.rotation.x=-0.55+pose.swordX;
-      sword.rotation.z=-0.25+pose.swordZ;
+      sword.rotation.z=0.25+pose.swordZ;
     }
   }
   function resetSwordSwing(arm){
     arm.rotation.y=0;
     arm.rotation.z=0;
     var sword=arm.userData&&arm.userData.sword;
-    if(sword){ sword.rotation.x=-0.55; sword.rotation.z=-0.25; }
+    if(sword){ sword.rotation.x=-0.55; sword.rotation.z=0.25; }
   }
   function swordKnock(ax,ay,az,ayaw,bx,by,bz){
     // Returns the knockback velocity for a victim at (bx,by,bz) hit by an
@@ -1660,8 +1660,8 @@
         legL.rotation.x=(sL*0.78 - liftL)*walkBlend;
         legR.rotation.x=(sR*0.78 - liftR)*walkBlend;
         legL.rotation.z=0.03*walkBlend; legR.rotation.z=-0.03*walkBlend;
-        armL.rotation.x=(sR*0.62)*walkBlend;
-        armR.rotation.x=(sL*0.62)*walkBlend;
+        armL.rotation.x=(sL*0.62)*walkBlend;
+        armR.rotation.x=(sR*0.62)*walkBlend;
         // Gentle two-steps-per-cycle bob + tiny side sway, like a real stride
         player.position.y=pos.y+Math.abs(Math.sin(walkCycle))*0.055*walkBlend;
         player.rotation.z=Math.sin(walkCycle)*0.028*walkBlend;
@@ -1829,7 +1829,7 @@
         new THREE.MeshStandardMaterial({color:0xe8b088, roughness:STYLE_ROUGHNESS, metalness:0}));
       hand.position.y=-0.52; pivot.add(hand); grp.add(pivot); return pivot;
     }
-    var rArmL=makeRemoteArm(-0.48), rArmR=makeRemoteArm(0.48);
+    var rArmR=makeRemoteArm(-0.48), rArmL=makeRemoteArm(0.48); // right hand = -X
     var remoteSword=makeSword(); rArmR.add(remoteSword); rArmR.userData.sword=remoteSword; // same sword as the local player
     var rHead=new THREE.Mesh(new THREE.SphereGeometry(0.30,20,16),
       new THREE.MeshStandardMaterial({color:0xe8b088, roughness:STYLE_ROUGHNESS, metalness:0}));
@@ -2183,8 +2183,8 @@
       u.legL.rotation.x=(sL*0.78-liftL)*r.blend;
       u.legR.rotation.x=(sR*0.78-liftR)*r.blend;
       u.legL.rotation.z=0.03*r.blend; u.legR.rotation.z=-0.03*r.blend;
-      u.armL.rotation.x=(sR*0.62)*r.blend;
-      u.armR.rotation.x=(sL*0.62)*r.blend;
+      u.armL.rotation.x=(sL*0.62)*r.blend;
+      u.armR.rotation.x=(sR*0.62)*r.blend;
       r.bob=Math.abs(Math.sin(r.phase))*0.055*r.blend;
       r.mesh.rotation.z=Math.sin(r.phase)*0.028*r.blend;
     } else {
