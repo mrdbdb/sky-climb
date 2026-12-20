@@ -108,7 +108,7 @@
     <div style="display:flex; gap:8px; align-items:flex-start; flex-wrap:wrap; justify-content:flex-end;">
       <div class="hudPlate statRow">
         <div><small>Height</small><b id="heightVal">0 m</b></div>
-        <div><small>Stars</small><b id="starVal">★ 0</b></div>
+        <div><small>Lives</small><b id="livesVal">❤️❤️❤️</b></div>
         <div><small>Best</small><b id="bestVal">0 m</b></div>
         <div><small>Player</small><b id="playerNameVal">—</b></div>
       </div>
@@ -123,10 +123,10 @@
     <div id="overlayCard">
       <div style="font-size:12px; letter-spacing:.14em; font-weight:800; color:var(--accent2);">HOW HIGH CAN YOU GO?</div>
       <h1>Jump up.<br/><em>Don't look down.</em></h1>
-      <p>You're the little climber in the orange jacket and teal cap. Hop from platform to platform, grab the gold stars, and climb as high as you can. There's a two-story mansion waiting for you at <b style="color:#fff;">100 meters</b>, and the same mansion again every 100 meters after that — 200, 300 and 400 — each with its own sign. Press <b style="color:#fff;">D</b> (or tap DOOR) at the mansion door to open it and find the gold trophy inside. The tower is exactly the same every time you play, so you can learn every jump. One missed jump and you fall — then try to beat your best height.</p>
+      <p>You're the little climber in the orange jacket and teal cap. Hop from platform to platform and climb as high as you can. There's a two-story mansion waiting for you at <b style="color:#fff;">100 meters</b>, and the same mansion again every 100 meters after that — 200, 300 and 400 — each with its own sign. Press <b style="color:#fff;">D</b> (or tap DOOR) at the mansion door to open it and find the gold trophy inside. The tower is exactly the same every time you play, so you can learn every jump. You have <b style="color:#fff;">3 lives</b> (the hearts at the top). A bad fall costs one life and puts you back on the highest platform you reached — lose all 3 and the climb is over.</p>
       <div class="controlsGrid">
         <div><b>Walk &amp; Turn</b><br/><kbd>↑</kbd> forward &nbsp;<kbd>↓</kbd> back<br/><kbd>←</kbd> <kbd>→</kbd> turn left / right<br/><span style="opacity:.85">You walk where you face. Turn only with <kbd>←</kbd> <kbd>→</kbd>. On phone: use the D-pad — the side buttons turn you.</span></div>
-        <div><b>Jump</b><br/><kbd>SPACE</kbd> to jump<br/><span style="opacity:.85">Hold <kbd>↑</kbd> to leap forward — turn with <kbd>←</kbd> <kbd>→</kbd> even in the air. On phone: hold a D-pad button with one finger and tap JUMP with another — they work at the same time. After you fall, press <kbd>SPACE</kbd> to restart.</span></div>
+        <div><b>Jump</b><br/><kbd>SPACE</kbd> to jump<br/><span style="opacity:.85">Hold <kbd>↑</kbd> to leap forward — turn with <kbd>←</kbd> <kbd>→</kbd> even in the air. On phone: hold a D-pad button with one finger and tap JUMP with another — they work at the same time. You have 3 lives: a bad fall costs a heart and respawns you on your highest platform. Lose all 3 hearts and press <kbd>SPACE</kbd> to restart with 3 fresh lives.</span></div>
         <div><b>Camera</b><br/><span style="opacity:.85">The camera stays fixed behind your climber in third-person view. It turns only when you turn with <kbd>←</kbd> <kbd>→</kbd> — the mouse does nothing.</span></div>
         <div><b>Goal</b><br/>Land on the next platform above you and reach the mansions every 100 m — 100, 200, 300, then 400. Press <kbd>D</kbd> or tap DOOR at a mansion door to open and close it, and find the trophy inside. The tower never changes — every platform is in the same place every game. The higher you climb, the smaller and farther apart the platforms get — same distance for a stretch, then a bigger jump. No platform sits on top of another, so every jump moves sideways as well as up. Green platforms are steady, orange ones move side to side, and the small pink ones are tricky.</div>
       </div>
@@ -202,7 +202,7 @@
   }
   function sJump(){ beep(520,0.14,'square',0.08); setTimeout(function(){beep(760,0.10,'sine',0.07)},40); }
   function sLand(){ beep(180,0.08,'sine',0.10); }
-  function sStar(){ beep(880,0.10,'sine',0.12); setTimeout(function(){beep(1320,0.14,'sine',0.10)},70); }
+  function sChime(){ beep(880,0.10,'sine',0.12); setTimeout(function(){beep(1320,0.14,'sine',0.10)},70); }
   function sFall(){ beep(300,0.35,'sawtooth',0.07); }
 
   // --- Three setup ---
@@ -276,7 +276,7 @@
     mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry), outlineMat));
     return mesh;
   }
-  var matStar=new THREE.MeshStandardMaterial({color:0xffc81a, roughness:0.25, metalness:0.65, emissive:0x664400, emissiveIntensity:0.6});
+  var matGold=new THREE.MeshStandardMaterial({color:0xffc81a, roughness:0.25, metalness:0.65, emissive:0x664400, emissiveIntensity:0.6});
   // Houses (the same one every 100 m)
   var matDeck=new THREE.MeshStandardMaterial({color:0x9a6b42, roughness:0.9});
   var matHouseWall=new THREE.MeshStandardMaterial({color:0xfff1cf, roughness:0.85});
@@ -355,10 +355,8 @@
   scene.add(blobShadow);
 
   // --- Platforms ---
-  var platforms=[]; // {mesh, w,d, topY, baseX, baseZ, moving, range, speed, phase, isStart}
-  var stars=[]; // {mesh, taken, baseY}
+  var platforms=[]; // {mesh, w,d, topY, baseX, baseZ, moving, range, speed, phase, isChimet}
   var platGroup=new THREE.Group(); scene.add(platGroup);
-  var starGroup=new THREE.Group(); scene.add(starGroup);
 
   function addPlatform(x,y,z,w,d,kind){
     var geo=new THREE.BoxGeometry(w,0.55,d);
@@ -377,13 +375,6 @@
       moving: kind==='moving', axis:'x', range: 2.4+rng()*1.8, speed: 0.7+rng()*0.7, phase: rng()*Math.PI*2};
     platforms.push(p); return p;
   }
-  function addStar(x,y,z){
-    // star shape via two tetra? Use octahedron as sparkly gem + sphere glow
-    var m=new THREE.Mesh(new THREE.OctahedronGeometry(0.32,0), matStar);
-    m.position.set(x,y,z); m.castShadow=false; starGroup.add(m);
-    stars.push({mesh:m, taken:false, baseY:y});
-  }
-
   // --- Ground: a big solid island under the tower (grass top, dirt sides) ---
   var GROUND_TOP=-1.05, GROUND_SIZE=84, GROUND_THICK=3.2;
   var groundTopMat=new THREE.MeshStandardMaterial({color:0x43a35e, roughness:0.95, metalness:0});
@@ -511,7 +502,7 @@
     doorPanel.position.set(0.6,1.15,0); doorPanel.castShadow=true; doorPivot.add(doorPanel);
     var doorInset=new THREE.Mesh(new THREE.BoxGeometry(0.86,1.7,0.05), matTrim);
     doorInset.position.set(0.6,1.25,0.07); doorPivot.add(doorInset);
-    var knob=new THREE.Mesh(new THREE.SphereGeometry(0.075,10,8), matStar);
+    var knob=new THREE.Mesh(new THREE.SphereGeometry(0.075,10,8), matGold);
     knob.position.set(1.02,1.05,0.12); doorPivot.add(knob);
     part(new THREE.BoxGeometry(1.3,0.18,0.55), matTrim, 0, 0.09, D/2+0.3);
     // Glowing windows either side of the door, plus one on each side wall
@@ -551,13 +542,13 @@
     var ped=new THREE.Mesh(new THREE.CylinderGeometry(0.42,0.5,0.85,14), matTrim);
     ped.position.y=0.43; ped.castShadow=true; trophy.add(ped);
     var cup=new THREE.Group(); cup.position.y=0.85; trophy.add(cup);
-    var cupBase=new THREE.Mesh(new THREE.CylinderGeometry(0.3,0.34,0.12,14), matStar); cupBase.position.y=0.06; cup.add(cupBase);
-    var cupStem=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.13,0.3,10), matStar); cupStem.position.y=0.27; cup.add(cupStem);
-    var cupBowl=new THREE.Mesh(new THREE.CylinderGeometry(0.44,0.2,0.58,16), matStar); cupBowl.position.y=0.7; cupBowl.castShadow=true; cup.add(cupBowl);
-    var cupRim=new THREE.Mesh(new THREE.TorusGeometry(0.44,0.05,8,20), matStar);
+    var cupBase=new THREE.Mesh(new THREE.CylinderGeometry(0.3,0.34,0.12,14), matGold); cupBase.position.y=0.06; cup.add(cupBase);
+    var cupStem=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.13,0.3,10), matGold); cupStem.position.y=0.27; cup.add(cupStem);
+    var cupBowl=new THREE.Mesh(new THREE.CylinderGeometry(0.44,0.2,0.58,16), matGold); cupBowl.position.y=0.7; cupBowl.castShadow=true; cup.add(cupBowl);
+    var cupRim=new THREE.Mesh(new THREE.TorusGeometry(0.44,0.05,8,20), matGold);
     cupRim.rotation.x=Math.PI/2; cupRim.position.y=0.99; cup.add(cupRim);
     [-1,1].forEach(function(sd){
-      var handle=new THREE.Mesh(new THREE.TorusGeometry(0.24,0.045,8,16,Math.PI), matStar);
+      var handle=new THREE.Mesh(new THREE.TorusGeometry(0.24,0.045,8,16,Math.PI), matGold);
       handle.position.set(sd*0.46,0.72,0); handle.rotation.z=sd>0?-Math.PI/2:Math.PI/2; cup.add(handle);
     });
     mansions.push({
@@ -724,8 +715,7 @@
     seedRng(20261219);
     // clear
     while(platGroup.children.length) platGroup.remove(platGroup.children[0]);
-    while(starGroup.children.length) starGroup.remove(starGroup.children[0]);
-    platforms.length=0; stars.length=0; housePlats.length=0; houseSolids.length=0; mansions.length=0;
+    platforms.length=0; housePlats.length=0; houseSolids.length=0; mansions.length=0;
     addPlatform(0,0,0,5.2,5.2,'start');
     // Footprints already placed, for the never-on-top-of-each-other rule
     var placed=[{x:0,z:0,y:0,w:5.2,effW:5.2,effD:5.2}];
@@ -795,7 +785,6 @@
         nextHouseM+=HOUSE_EVERY_M; // the same house again at the next hundred
       }
       prevWasHouse=isHouse;
-      if(i%3===0) addStar(px, y+1.25, pz);
       // The top platform keeps its normal green colour — no special finish colour.
     }
     towerTopY=py; // tallest platform Y — height bar is now relative to the real progressive tower
@@ -809,7 +798,17 @@
   var vel=new THREE.Vector3(0,0,0);
   var yaw=Math.PI, targetYaw=Math.PI; // player facing ONLY: forward = (sin(yaw), 0, cos(yaw)) -> +Z when yaw=0. Changed only by ← → / D-pad. The camera sits fixed behind this facing.
   var grounded=false, coyote=0, groundPlat=null;
-  var heightM=0, bestM=0, starCount=0;
+  var heightM=0, bestM=0;
+  // __LIVES_START__
+  var START_LIVES=3;
+  function livesAfterFall(lives){ return Math.max(0, lives-1); }
+  function heartsFor(lives){
+    var h='';
+    for(var i=0;i<START_LIVES;i++) h += (i<lives ? '❤️' : '🖤');
+    return h;
+  }
+  // __LIVES_END__
+  var lives=START_LIVES, respawnPlat=null, protectTimer=0;
   var camPos=new THREE.Vector3(0,5,9);
   var keys={};
   var touch={up:false,down:false,left:false,right:false};
@@ -844,7 +843,8 @@
   // Player collision box — pos is at the feet, box extends up PLAYER_H
   var PLAYER_R=0.34, PLAYER_H=1.78;
 
-  var heightVal=document.getElementById('heightVal'), starVal=document.getElementById('starVal'), bestVal=document.getElementById('bestVal');
+  var heightVal=document.getElementById('heightVal'), livesVal=document.getElementById('livesVal'), bestVal=document.getElementById('bestVal');
+  function showLives(){ livesVal.textContent=heartsFor(lives); }
   // Player name — saved on this device only (localStorage). Online
   // accounts and the leaderboard live in the Muse version; this static
   // Vercel copy has no backend, so the name does not follow you online.
@@ -891,17 +891,52 @@
 
   function resetGame(){
     buildTower();
-    timeSec=0; // stars/camera only — moving platforms run on the shared clock, never reset
+    timeSec=0; // camera/animation only — moving platforms run on the shared clock, never reset
     housesReached={}; highestHouseM=0;
     mansions.forEach(function(m){ m.doorSolid.baseW=m.doorSolid.w; m.doorSolid.baseD=m.doorSolid.d; });
     pos.set(0,0.28,0); vel.set(0,0,0); yaw=Math.PI; targetYaw=Math.PI;
-    grounded=true; coyote=0; groundPlat=platforms[0]||null; heightM=0; starCount=0; walkCycle=0; walkBlend=0;
+    grounded=true; coyote=0; groundPlat=platforms[0]||null; heightM=0; walkCycle=0; walkBlend=0;
+    lives=START_LIVES; respawnPlat=platforms[0]||null; protectTimer=0; showLives();
     legL.rotation.set(0,0,0); legR.rotation.set(0,0,0); armL.rotation.set(0,0,0); armR.rotation.set(0,0,0);
     player.visible=true;
     camPos.set(0,4.8,7.4); // directly behind the player (facing -Z at yaw=PI), ready for play
-    starVal.textContent='★ 0'; heightVal.textContent='0 m'; heightBar.style.height='0%';
+    heightVal.textContent='0 m'; heightBar.style.height='0%';
   }
 
+  function respawnAtSafe(){
+    // Back to the highest platform reached (start platform if none yet).
+    // Moving platforms: respawn at where the platform is right now on the
+    // shared clock, so you land on it, not where it was.
+    var plat=respawnPlat||platforms[0];
+    if(!plat){ pos.set(0,0.28,0); }
+    else {
+      var x=plat.baseX, z=plat.baseZ;
+      if(plat.moving){
+        var slide=platSlideAt(plat, platTimeSec());
+        if(plat.axis==='z') z+=slide; else x+=slide;
+      }
+      pos.set(x, plat.topY, z);
+      groundPlat=plat;
+    }
+    vel.set(0,0,0); grounded=true; coyote=0.12;
+    protectTimer=2; // brief protection so you can't instantly lose another
+    player.visible=true;
+  }
+  function loseLife(){
+    if(state!=='playing') return;
+    if(protectTimer>0){ respawnAtSafe(); return; } // protected: no life lost
+    lives=livesAfterFall(lives);
+    showLives();
+    if(lives<=0){ gameOver('fall'); return; }
+    sFall();
+    showToast('💔 You fell! '+lives+(lives===1?' life':' lives')+' left '+heartsFor(lives));
+    respawnAtSafe();
+  }
+  function noteSafePlatform(plat){
+    // Remember the highest tower platform stood on as the respawn spot.
+    if(!plat || platforms.indexOf(plat)<0) return;
+    if(!respawnPlat || plat.topY>=respawnPlat.topY) respawnPlat=plat;
+  }
   function requirePlayerName(){
     // A typed-but-unsaved name counts: save it. No name at all = no play.
     var inputs=[document.getElementById('playerNameInput'),document.getElementById('playerNameInput2')];
@@ -915,7 +950,7 @@
     return false;
   }
   function startGame(){
-    if(window.__mpBlocksStart && window.__mpBlocksStart()){ showToast('Waiting for the host to approve you…'); return; }
+    if(window.__mpBlocksChimet && window.__mpBlocksChimet()){ showToast('Waiting for the host to approve you…'); return; }
     if(!requirePlayerName()) return;
     ensureAudio();
     resetGame();
@@ -928,9 +963,9 @@
     if(heightM>bestM) bestM=heightM;
     bestVal.textContent=Math.round(bestM)+' m';
     overlayCard.innerHTML=
-      '<div style="font-size:12px; letter-spacing:.14em; font-weight:800; color:#fb7185;">'+(reason==='win'?'YOU REACHED THE TOP!':'YOU FELL!')+'</div>'+
+      '<div style="font-size:12px; letter-spacing:.14em; font-weight:800; color:#fb7185;">'+(reason==='win'?'YOU REACHED THE TOP!':'OUT OF LIVES!')+'</div>'+
       '<h1 style="margin-top:6px;">'+(reason==='win'?'Top of<br/><em>the tower!</em>':'So close.<br/><em>Climb again?</em>')+'</h1>'+
-      '<p>You reached <b style="color:#fff;">'+Math.round(heightM)+' m</b> and collected <b style="color:#fff;">★ '+starCount+'</b>. '+(reason==='win'?'You reached the platform at the very top. Amazing climbing!':(highestHouseM?'You made it to the mansion at '+highestHouseM+' m! ':'')+'The next platform is waiting — watch the moving ones, they slide side to side.')+'</p>'+
+      '<p>You reached <b style="color:#fff;">'+Math.round(heightM)+' m</b>. '+(reason==='win'?'You reached the platform at the very top. Amazing climbing!':(highestHouseM?'You made it to the mansion at '+highestHouseM+' m! ':'')+'The next platform is waiting — watch the moving ones, they slide side to side.')+'</p>'+
       '<div class="controlsGrid"><div><b>Walk / Turn</b><br/><kbd>↑</kbd><kbd>↓</kbd> walk &nbsp;<kbd>←</kbd><kbd>→</kbd> turn<br/>Turn only with arrow keys</div><div><b>Restart</b><br/>Press <kbd>SPACE</kbd> to play again<br/><span style="opacity:.85">Space jumps while you play, and restarts here.</span></div><div><b>Camera</b><br/>Fixed behind you in third-person — it turns only when you turn with <kbd>←</kbd><kbd>→</kbd></div><div><b>Best height</b><br/>'+Math.round(bestM)+' m</div></div>'+
       '<div class="nameRow"><label for="playerNameInput2">Player name (required)</label><input id="playerNameInput2" type="text" maxlength="16" autocomplete="nickname" placeholder="Your name"/><button id="saveNameBtn2" type="button">Save</button></div>'+
       '<button id="restartBtn">↻ &nbsp;PLAY AGAIN</button>'+
@@ -1250,12 +1285,11 @@
         mn.doorPivot.rotation.y+=(targetRot-mn.doorPivot.rotation.y)*Math.min(1,dt*7);
         if(!mn.collected) mn.trophy.rotation.y+=dt*1.8;
       }
-      // stars spin/bob
-      for(var s=0;s<stars.length;s++){
-        var st=stars[s]; if(st.taken) continue;
-        st.mesh.rotation.y+=dt*2.4; st.mesh.position.y=st.baseY+Math.sin(timeSec*2.2+s)*0.12;
-      }
       if(state==='playing'){
+        if(protectTimer>0){
+          protectTimer-=dt;
+          player.visible = protectTimer<=0 || Math.floor(timeSec*8)%2===0; // blink while protected
+        }
         var inp=inputControls();
         // Turn first — holding Left/Right rotates you in place, on the ground and in the air.
         // Facing forward = (sin yaw, cos yaw); at yaw=PI you face -Z, so +yaw turns you left.
@@ -1292,32 +1326,30 @@
         pos.y+=vel.y*dt;
         var land=resolveVertical(prevFeetY);
         if(land){
-          // Hitting the ground after a long fall still ends the run — but stepping
-          // off the start platform is a short drop, so you land safely and can climb back up
-          if(land.kind==='ground' && fallSpeedBefore<-13){ gameOver('fall'); }
-          else if(!wasGrounded && fallSpeedBefore<-4) sLand();
-          vel.y=0; grounded=true; coyote=0.12; groundPlat=land;
-          if(land===platforms[platforms.length-1] && platforms.length>5){
-            heightM=Math.max(heightM, pos.y*1.4);
-            gameOver('win');
+          // Hitting the ground after a long fall costs a life (respawn on
+          // your highest platform; game over when the 3rd life is gone) —
+          // but stepping off the start platform is a short drop, so you
+          // land safely and can climb back up
+          if(land.kind==='ground' && fallSpeedBefore<-13){ loseLife(); }
+          else {
+            if(!wasGrounded && fallSpeedBefore<-4) sLand();
+            vel.y=0; grounded=true; coyote=0.12; groundPlat=land;
+            noteSafePlatform(land);
+            if(land===platforms[platforms.length-1] && platforms.length>5){
+              heightM=Math.max(heightM, pos.y*1.4);
+              gameOver('win');
+            }
           }
         } else {
           // Not landed this frame — are we still standing on something (walked, didn't fall)?
           var standing=(vel.y<=0.5) ? findStandingPlatform() : null;
           if(standing && wasGrounded){
-            pos.y=standing.topY; vel.y=0; grounded=true; coyote=0.12; groundPlat=standing;
+            pos.y=standing.topY; vel.y=0; grounded=true; coyote=0.12; groundPlat=standing; noteSafePlatform(standing);
           } else {
             if(wasGrounded){ grounded=false; }
             if(coyote>0) coyote-=dt;
             if(vel.y>0) grounded=false;
           }
-        }
-
-        // stars pickup
-        for(var k=0;k<stars.length;k++){
-          var st2=stars[k]; if(st2.taken) continue;
-          var dx=pos.x-st2.mesh.position.x, dyy=(pos.y+1.0)-st2.mesh.position.y, dz=pos.z-st2.mesh.position.z;
-          if(dx*dx+dyy*dyy+dz*dz < 1.15){ st2.taken=true; st2.mesh.visible=false; starCount++; starVal.textContent='★ '+starCount; sStar(); showToast('★ Star collected!  '+starCount+' total'); }
         }
 
         // Found a mansion trophy?
@@ -1327,7 +1359,7 @@
           if(Math.abs(pos.y-tm.baseY)<2.2 && Math.hypot(pos.x-tm.trophyX, pos.z-tm.trophyZ)<1.35){
             tm.collected=true; tm.trophy.visible=false;
             showToast('🏆 You found the trophy in the '+tm.heightM+' m mansion!');
-            sStar(); setTimeout(sStar,140); setTimeout(sStar,280);
+            sChime(); setTimeout(sChime,140); setTimeout(sChime,280);
           }
         }
 
@@ -1336,7 +1368,7 @@
           housesReached[groundPlat.houseHeightM]=true;
           highestHouseM=Math.max(highestHouseM, groundPlat.houseHeightM);
           showToast('🏰 You reached the mansion at '+groundPlat.houseHeightM+' m! Press D at the door');
-          sStar(); setTimeout(sStar,140);
+          sChime(); setTimeout(sChime,140);
         }
 
         heightM=Math.max(heightM, Math.max(0,pos.y)*1.4);
@@ -1344,13 +1376,8 @@
         if(heightM>bestM){ /* best updates live in HUD only at fall, but show progress */ }
         heightBar.style.height=Math.min(100, heightM/ (towerTopY*1.4) *100)+'%';
 
-        // fall check: fell well below highest ground nearby / below start
-        var lowestRelevant = groundPlat? groundPlat.topY : 0;
-        if(pos.y < -6 || (pos.y < heightM/1.4 - 14 && vel.y<0)){
-          // only game over if clearly falling into void
-          if(pos.y < -6) gameOver('fall');
-        }
-        if(pos.y < -8) { if(state==='playing') gameOver('fall'); }
+        // Fell into the void below the island: costs a life.
+        if(pos.y < -6) loseLife();
       }
 
       // --- Player transform & leg walking animation ---
@@ -1852,7 +1879,7 @@
     mp.clockBestRtt=1e9;
     for(var i=0;i<5;i++) setTimeout(mpClockPing, i*150);
   }
-  window.__mpBlocksStart=function(){ return mp.mode==='pending'||mp.mode==='joining'; };
+  window.__mpBlocksChimet=function(){ return mp.mode==='pending'||mp.mode==='joining'; };
   window.__mpNameChanged=function(){
     if(mp.mode==='host'){ mpBroadcastRoster(); mpRenderPanel(); }
     else if(mp.mode==='joined' && mp.hostConn){ try{ mp.hostConn.send({t:'name', name:playerName}); }catch(e){} }
