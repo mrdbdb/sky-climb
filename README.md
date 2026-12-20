@@ -5,7 +5,7 @@ A 3D platform-climbing game. Open `index.html` or visit the Vercel deployment.
 Climb the same tower every run: green platforms are steady, orange ones move,
 small pink ones are tricky. There are **100 mansions** — one every 100 m, all
 the way up to **10,000 m**, each with its own sign. Near a mansion door,
-on-screen words tell you to press **D** (or tap **DOOR**) to open it, and the
+on-screen words tell you to press **D** (or tap **OPEN DOOR**) to open it, and the
 gold trophy is right inside the door, easy to grab.
 You have 3 lives (hearts): a bad fall costs one and respawns you on the
 highest platform you reached; lose all 3 and the climb is over.
