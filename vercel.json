@@ -1,0 +1,1 @@
+{"rewrites":[{"destination":"/welcome.html","has":[{"type":"host","value":"misterseb.com"}],"source":"/"},{"destination":"/welcome.html","has":[{"type":"host","value":"www.misterseb.com"}],"source":"/"}]}

@@ -41,4 +41,9 @@ signaling; no backend or database):
 
 This website is the only version of Sky Climb; there are no online accounts.
 
+`welcome.html` is the MisterSeb welcome page listing Seb's games.
+`vercel.json` rewrites the root path to it only for the `misterseb.com`
+and `www.misterseb.com` hosts, so `skyclimb.misterseb.com` still opens
+Sky Climb directly.
+
 Managed via GitHub; Vercel deploys from this repository.

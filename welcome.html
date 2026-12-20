@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>🎮 Welcome to MisterSeb — Seb's Games</title>
+<meta name="description" content="Welcome to MisterSeb! Play Sky Climb, House Game, and more of Seb's games."/>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🎮%3C/text%3E%3C/svg%3E"/>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0; min-height:100dvh; font-family:"Avenir Next",system-ui,-apple-system,"Segoe UI",sans-serif;
+    background:linear-gradient(180deg,#7ec8f7 0%,#bfe8ff 55%,#e8f9ff 100%); color:#12314d;
+    display:flex; flex-direction:column; align-items:center; padding:36px 18px 48px;}
+  .badge{font-size:64px; line-height:1; filter:drop-shadow(0 6px 10px rgba(18,49,77,.25));}
+  h1{margin:10px 0 4px; font-size:clamp(36px,7vw,58px); font-weight:900; letter-spacing:-.02em; text-align:center;}
+  h1 .seb{color:#f06a1d;}
+  .tagline{margin:0 0 30px; font-size:clamp(16px,3vw,20px); font-weight:700; opacity:.8; text-align:center;}
+  .games{display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:18px; width:100%; max-width:920px;}
+  .card{background:rgba(255,255,255,.92); border-radius:24px; padding:26px 22px 22px; text-align:center;
+    box-shadow:0 12px 30px rgba(18,49,77,.16); display:flex; flex-direction:column; align-items:center;}
+  .card .emoji{font-size:58px; line-height:1.1;}
+  .card h2{margin:10px 0 6px; font-size:26px; font-weight:900;}
+  .card p{margin:0 0 18px; font-size:15px; line-height:1.45; opacity:.85; flex:1;}
+  .play{display:inline-block; background:#2fb457; color:#fff; text-decoration:none; font-weight:900;
+    font-size:18px; letter-spacing:.04em; padding:13px 34px; border-radius:999px;
+    box-shadow:0 6px 0 #1f7a3d; transition:transform .08s, box-shadow .08s;}
+  .play:hover{transform:translateY(-2px); box-shadow:0 8px 0 #1f7a3d;}
+  .play:active{transform:translateY(3px); box-shadow:0 2px 0 #1f7a3d;}
+  .soon{display:inline-block; background:#e4eef5; color:#5b7a90; font-weight:900; font-size:16px;
+    letter-spacing:.03em; padding:13px 26px; border-radius:999px;}
+  footer{margin-top:34px; font-size:14px; font-weight:700; opacity:.65; text-align:center;}
+</style>
+</head>
+<body>
+  <div class="badge">🎮</div>
+  <h1>Welcome to <span class="seb">MisterSeb</span>!</h1>
+  <p class="tagline">Seb's games — pick one and play! 🏆</p>
+  <main class="games">
+    <section class="card">
+      <div class="emoji">🎮</div>
+      <h2>Sky Climb</h2>
+      <p>Jump up the tower through <b>100 mansions</b> to 10,000 meters! You have 3 lives, a sword to knock your friends flying, and multiplayer with host approval.</p>
+      <a class="play" href="https://skyclimb.misterseb.com">▶ PLAY</a>
+    </section>
+    <section class="card">
+      <div class="emoji">🏠</div>
+      <h2>House Game</h2>
+      <p>Explore the house and see what you can find inside!</p>
+      <a class="play" href="https://muse.ai/s/house-game-ixg6xlf21xmxquxu/4gdM_yYXWeWbhUvUaqe5Ibv4yF0Lg-T55dWdfQPKNy4">▶ PLAY</a>
+    </section>
+    <section class="card">
+      <div class="emoji">⛏️</div>
+      <h2>Minecraft Game</h2>
+      <p>A blocky building adventure — this one lives in Muse for now.</p>
+      <span class="soon">IN MUSE</span>
+    </section>
+  </main>
+  <footer>🏰 100 mansions • ❤️ 3 lives • ⚔️ one sword • Have fun!</footer>
+</body>
+</html>
