@@ -10,7 +10,7 @@ gold trophy is right inside the door, easy to grab.
 You have 3 lives (hearts): a bad fall costs one and respawns you on the
 highest platform you reached; lose all 3 and the climb is over.
 Everyone carries a **sword**: click your mouse (or tap **SWING SWORD**) for a quick
-Minecraft-style chop across the front and knock other players back and up
+straight-forward Minecraft-style chop and knock other players back and up
 into the air.
 Your player name is saved on your device, and you need one to play.
 The instructions card scrolls on small screens.

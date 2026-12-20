@@ -871,19 +871,17 @@
   var SWORD_RANGE=2.7, SWORD_COOLDOWN_MS=450, SWORD_KNOCK=11.5, SWORD_LAUNCH=13.5;
   var SWING_ANIM_SECONDS=0.24;
   function swordSwingPose(progress){
-    // Minecraft-style attack: a very fast shoulder chop down and across
-    // the front of the body, then a snap back to the angled idle hold.
-    // Square-root easing makes the chop peak early (about 1/4 through),
-    // like Minecraft, instead of a slow symmetric overhead swing.
+    // Straight-forward chop, like chopping something in front of you:
+    // the right arm raises the sword up in front, chops straight down
+    // ahead of the player, then snaps back to the forward idle hold.
+    // No sideways/across-body motion at all.
     var p=Math.max(0,Math.min(1,progress||0));
-    var arc=Math.sin(Math.sqrt(p)*Math.PI);
-    return {
-      armX:-1.38*arc,  // arm chops forward in front, not overhead
-      armY:-0.62*arc,  // right shoulder twists across the body
-      armZ:0.78*arc,   // right hand sweeps toward/through the centre
-      swordX:-0.72*arc,
-      swordZ:-0.48*arc
-    };
+    function seg(a,b,t){ t=Math.max(0,Math.min(1,t)); t=t*t*(3-2*t); return a+(b-a)*t; }
+    var armX, swordX;
+    if(p<0.30){ var t=p/0.30; armX=seg(0,-1.85,t); swordX=seg(0,-0.55,t); }
+    else if(p<0.58){ var t2=(p-0.30)/0.28; armX=seg(-1.85,-0.55,t2); swordX=seg(-0.55,0.25,t2); }
+    else { var t3=(p-0.58)/0.42; armX=seg(-0.55,0,t3); swordX=seg(0.25,0,t3); }
+    return {armX:armX, armY:0, armZ:0, swordX:swordX, swordZ:0};
   }
   function applySwordSwing(arm,progress){
     var pose=swordSwingPose(progress);
@@ -1687,7 +1685,7 @@
         }
       }
       if(swingT>0){
-        // Minecraft-style sword swing: fast chop across the front
+        // Sword swing: straight-forward chop
         swingT=Math.max(0,swingT-dt);
         applySwordSwing(armR,1-swingT/SWING_ANIM_SECONDS);
       } else resetSwordSwing(armR);
@@ -2204,7 +2202,7 @@
       r.mesh.rotation.z*=idleK;
     }
     if(r.swingT>0){
-      // Same Minecraft-style chop as the local player
+      // Same straight-forward chop as the local player
       r.swingT=Math.max(0,r.swingT-dt);
       applySwordSwing(u.armR,1-r.swingT/SWING_ANIM_SECONDS);
     } else resetSwordSwing(u.armR);
