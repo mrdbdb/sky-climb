@@ -859,13 +859,16 @@
   // __LIVES_START__
   var START_LIVES=3;
   function livesAfterFall(lives){ return Math.max(0, lives-1); }
+  // A fall costs a life only if respawn protection has expired AND this
+  // fall episode hasn't already cost one (one heart per fall, never two).
+  function fallCostsLife(protectTimer, fallCounted){ return !(protectTimer>0 || fallCounted); }
   function heartsFor(lives){
     var h='';
     for(var i=0;i<START_LIVES;i++) h += (i<lives ? '❤️' : '🖤');
     return h;
   }
   // __LIVES_END__
-  var lives=START_LIVES, respawnPlat=null, protectTimer=0;
+  var lives=START_LIVES, respawnPlat=null, protectTimer=0, fallCounted=false, safeGroundTime=0;
   var swingT=0, lastSwingAt=0; // sword swing animation + cooldown
   // __SWORD_START__
   var SWORD_RANGE=2.7, SWORD_COOLDOWN_MS=450, SWORD_KNOCK=11.5, SWORD_LAUNCH=13.5;
@@ -1027,14 +1030,14 @@
     mansions.forEach(function(m){ if(m.doorSolid.baseW===undefined){ m.doorSolid.baseW=m.doorSolid.w; m.doorSolid.baseD=m.doorSolid.d; } });
     pos.set(0,0.28,0); vel.set(0,0,0); yaw=Math.PI; targetYaw=Math.PI;
     grounded=true; coyote=0; groundPlat=platforms[0]||null; heightM=0; walkCycle=0; walkBlend=0;
-    lives=START_LIVES; respawnPlat=platforms[0]||null; protectTimer=0; showLives();
+    lives=START_LIVES; respawnPlat=platforms[0]||null; protectTimer=0; fallCounted=false; safeGroundTime=0; showLives();
     legL.rotation.set(0,0,0); legR.rotation.set(0,0,0); armL.rotation.set(0,0,0); armR.rotation.set(0,0,0);
     player.visible=true;
     camPos.set(0,4.8,7.4); // directly behind the player (facing -Z at yaw=PI), ready for play
     heightVal.textContent='0 m'; heightBar.style.height='0%';
   }
 
-  function respawnAtSafe(){
+  function respawnAtSafe(grantProtection){
     // Back to the highest platform reached (start platform if none yet).
     // Moving platforms: respawn at where the platform is right now on the
     // shared clock, so you land on it, not where it was.
@@ -1050,12 +1053,18 @@
       groundPlat=plat;
     }
     vel.set(0,0,0); grounded=true; coyote=0.12;
-    protectTimer=2; // brief protection so you can't instantly lose another
+    // Protection after a life-losing fall. A protected fall respawns
+    // WITHOUT refreshing it, so repeated falls can't stay free forever.
+    if(grantProtection!==false) protectTimer=2.5;
+    safeGroundTime=0;
     player.visible=true;
   }
   function loseLife(){
     if(state!=='playing') return;
-    if(protectTimer>0){ respawnAtSafe(); return; } // protected: no life lost
+    // Protected, or this same fall already cost a life (both fall paths
+    // firing, or falling again before standing safely): respawn free.
+    if(!fallCostsLife(protectTimer, fallCounted)){ respawnAtSafe(false); return; }
+    fallCounted=true; // latch: exactly one heart for this fall
     lives=livesAfterFall(lives);
     showLives();
     if(lives<=0){ gameOver('fall'); return; }
@@ -1528,10 +1537,17 @@
         if(!mn.collected) mn.trophy.rotation.y+=dt*1.8;
       }
       if(state==='playing'){
+        // Respawn protection only counts down while standing safely on
+        // the ground — never mid-fall — so falling again right after a
+        // respawn can't land after protection expires and cost a 2nd heart.
+        if(grounded){
+          safeGroundTime+=dt;
+          if(safeGroundTime>=0.75) fallCounted=false; // safely landed: next fall can cost a life
+          if(protectTimer>0) protectTimer-=dt;
+        } else safeGroundTime=0;
         if(protectTimer>0){
-          protectTimer-=dt;
-          player.visible = protectTimer<=0 || Math.floor(timeSec*8)%2===0; // blink while protected
-        }
+          player.visible = Math.floor(timeSec*8)%2===0; // blink while protected
+        } else player.visible=true;
         var inp=inputControls();
         // Turn first — holding Left/Right rotates you in place, on the ground and in the air.
         // Facing forward = (sin yaw, cos yaw); at yaw=PI you face -Z, so +yaw turns you left.
