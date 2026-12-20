@@ -1428,9 +1428,9 @@
   // Static-page multiplayer via WebRTC (PeerJS public broker for signaling
   // only; game data goes peer-to-peer). Host creates a room code; joiners
   // ask to join and cannot play/see the room until the host approves.
-  var MP_MAX=8, MP_SEND_EVERY=1/12;
+  var MP_MAX=8, MP_SEND_EVERY=1/60; // 60 Hz position packets
   var mp={mode:'none', peer:null, code:'', hostConn:null, conns:{}, pending:{},
-          players:{}, remotes:{}, sendAcc:0, hostRetries:0, myId:''};
+          players:{}, remotes:{}, posConns:{}, hostPosConn:null, sendAcc:0, hostRetries:0, myId:'', mySlot:0, seq:0};
   var mpStatusEl=document.getElementById('mpStatus');
   var mpPanel=document.getElementById('mpPanel');
   var mpPanelTitle=document.getElementById('mpPanelTitle');
@@ -1438,7 +1438,6 @@
   var mpPanelStatus=document.getElementById('mpPanelStatus');
   var mpRequestsEl=document.getElementById('mpRequests');
   var mpRosterEl=document.getElementById('mpRoster');
-  var MP_COLORS=[0x2fb457,0x3b82f6,0xec4899,0xa855f7,0x14b8a6,0xf59e0b,0xef4444];
   function mpCleanName(n){ return String(n||'').trim().slice(0,16); }
   function mpMakeCode(){
     var chars='ABCDEFGHJKMNPQRSTUVWXYZ23456789', c='';
@@ -1451,8 +1450,8 @@
     if(mpPanelStatus) mpPanelStatus.textContent=msg;
   }
   function mpRosterList(){
-    var list=[{id:mp.myId||'me', name:playerName||'You', host:mp.mode==='host'}];
-    for(var id in mp.players) list.push({id:id, name:mp.players[id].name, host:false});
+    var list=[{id:mp.myId||'me', name:playerName||'You', host:mp.mode==='host', slot:mp.mode==='host'?0:mp.mySlot}];
+    for(var id in mp.players) list.push({id:id, name:mp.players[id].name, host:false, slot:mp.players[id].slot});
     return list;
   }
   function mpRenderPanel(){
@@ -1495,29 +1494,59 @@
     sp.scale.set(1.9,0.48,1); sp.position.y=2.25; sp.renderOrder=20;
     return sp;
   }
-  function mpMakeRemote(name, idx){
+  function mpMakeRemote(name){
+    // Identical build, colours and pivots to the local climber.
     var grp=new THREE.Group();
-    var jacket=new THREE.MeshStandardMaterial({color:MP_COLORS[idx%MP_COLORS.length], roughness:0.8});
-    var pants=new THREE.MeshStandardMaterial({color:0x22304a, roughness:0.85});
-    var skin=new THREE.MeshStandardMaterial({color:0xe8b088, roughness:0.8});
-    function box(w,h,d,mat,x,y,z){ var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat); m.position.set(x,y,z); m.castShadow=true; grp.add(m); return m; }
-    box(0.22,0.48,0.24,pants,-0.16,0.24,0); box(0.22,0.48,0.24,pants,0.16,0.24,0);
-    var body=new THREE.Mesh(new THREE.CylinderGeometry(0.34,0.38,0.62,14),jacket); body.position.y=0.73; body.castShadow=true; grp.add(body);
-    var top=new THREE.Mesh(new THREE.SphereGeometry(0.34,14,10),jacket); top.position.y=1.04; grp.add(top);
-    box(0.16,0.52,0.16,jacket,-0.48,0.78,0); box(0.16,0.52,0.16,jacket,0.48,0.78,0);
-    var head=new THREE.Mesh(new THREE.SphereGeometry(0.30,16,12),skin); head.position.y=1.42; head.castShadow=true; grp.add(head);
-    var cap=new THREE.Mesh(new THREE.SphereGeometry(0.315,16,10,0,Math.PI*2,0,Math.PI*0.55),
-      new THREE.MeshStandardMaterial({color:0x0f8b8d, roughness:0.8}));
-    cap.position.y=1.48; grp.add(cap);
+    function outlined(mesh){ return addOutline(mesh); }
+    function makeRemoteLeg(sideX){
+      var pivot=new THREE.Group(); pivot.position.set(sideX,0.48,0);
+      var thigh=outlined(new THREE.Mesh(new THREE.BoxGeometry(0.22,0.46,0.24), legMat));
+      thigh.position.y=-0.23; thigh.castShadow=true; pivot.add(thigh);
+      var shin=outlined(new THREE.Mesh(new THREE.BoxGeometry(0.20,0.24,0.22), legMat));
+      shin.position.y=-0.34; shin.castShadow=true; pivot.add(shin);
+      var shoe=outlined(new THREE.Mesh(new THREE.BoxGeometry(0.24,0.11,0.38), shoeMat));
+      shoe.position.set(0,-0.425,0.06); shoe.castShadow=true; pivot.add(shoe);
+      grp.add(pivot); return pivot;
+    }
+    var rLegL=makeRemoteLeg(-0.16), rLegR=makeRemoteLeg(0.16);
+    var rBody=new THREE.Mesh(new THREE.CylinderGeometry(0.34,0.38,0.62,16), bodyMat);
+    rBody.position.y=0.73; rBody.castShadow=true; grp.add(rBody);
+    var rBodyTop=new THREE.Mesh(new THREE.SphereGeometry(0.34,16,12), bodyMat);
+    rBodyTop.position.y=1.04; rBodyTop.castShadow=true; grp.add(rBodyTop);
+    var rPack=outlined(new THREE.Mesh(new THREE.BoxGeometry(0.42,0.48,0.22),
+      new THREE.MeshStandardMaterial({color:0x155e52, roughness:STYLE_ROUGHNESS, metalness:0})));
+    rPack.position.set(0,0.78,-0.42); rPack.castShadow=true; grp.add(rPack);
+    function makeRemoteArm(sideX){
+      var pivot=new THREE.Group(); pivot.position.set(sideX,1.02,0);
+      var armMesh=outlined(new THREE.Mesh(new THREE.BoxGeometry(0.16,0.52,0.16), bodyMat));
+      armMesh.position.y=-0.24; armMesh.castShadow=true; pivot.add(armMesh);
+      var hand=new THREE.Mesh(new THREE.SphereGeometry(0.09,10,8),
+        new THREE.MeshStandardMaterial({color:0xe8b088, roughness:STYLE_ROUGHNESS, metalness:0}));
+      hand.position.y=-0.52; pivot.add(hand); grp.add(pivot); return pivot;
+    }
+    var rArmL=makeRemoteArm(-0.48), rArmR=makeRemoteArm(0.48);
+    var rHead=new THREE.Mesh(new THREE.SphereGeometry(0.30,20,16),
+      new THREE.MeshStandardMaterial({color:0xe8b088, roughness:STYLE_ROUGHNESS, metalness:0}));
+    rHead.position.y=1.42; rHead.castShadow=true; grp.add(rHead);
+    var rCap=new THREE.Mesh(new THREE.SphereGeometry(0.315,20,10,0,Math.PI*2,0,Math.PI*0.55), capMat);
+    rCap.position.y=1.48; grp.add(rCap);
+    var rBrim=outlined(new THREE.Mesh(new THREE.BoxGeometry(0.36,0.06,0.28), capMat));
+    rBrim.position.set(0,1.52,0.32); grp.add(rBrim);
+    [-0.11,0.11].forEach(function(ex){
+      var eye=new THREE.Mesh(new THREE.SphereGeometry(0.035,8,8),
+        new THREE.MeshBasicMaterial({color:0x111111}));
+      eye.position.set(ex,1.46,0.27); grp.add(eye);
+    });
     grp.add(mpNameSprite(name));
+    grp.userData={legL:rLegL,legR:rLegR,armL:rArmL,armR:rArmR};
     grp.visible=false;
     scene.add(grp);
     return grp;
   }
   function mpEnsureRemote(id,name){
     if(!mp.remotes[id]){
-      mp.remotes[id]={mesh:mpMakeRemote(name,Object.keys(mp.remotes).length),
-        tx:0,ty:0.28,tz:0,tyaw:Math.PI,seen:0};
+      mp.remotes[id]={mesh:mpMakeRemote(name), sx:0,sy:0.28,sz:0,vx:0,vy:0,vz:0,
+        tyaw:Math.PI,seen:0,seq:-1,phase:0,blend:0,grounded:true,playing:false,bob:0,baseY:0.28};
       mp.remotes[id].mesh.position.set(0,0.28,0);
     }
     return mp.remotes[id];
@@ -1526,23 +1555,36 @@
     if(mp.remotes[id]){ scene.remove(mp.remotes[id].mesh); delete mp.remotes[id]; }
   }
   function mpClearRemotes(){ for(var id in mp.remotes) mpRemoveRemote(id); }
-  function mpMyState(){
-    return {x:+pos.x.toFixed(2), y:+pos.y.toFixed(2), z:+pos.z.toFixed(2),
-            yaw:+yaw.toFixed(3), playing:state==='playing', h:Math.round(heightM)};
+  function mpMyPacket(){
+    mp.seq=(mp.seq+1)%1000000000;
+    var flags=(state==='playing'?1:0)|(grounded?2:0);
+    return [1,mp.mySlot,mp.seq,+pos.x.toFixed(3),+pos.y.toFixed(3),+pos.z.toFixed(3),
+      +yaw.toFixed(3),+vel.x.toFixed(3),+vel.y.toFixed(3),+vel.z.toFixed(3),
+      flags,+walkCycle.toFixed(3),+walkBlend.toFixed(3)];
   }
-  function mpApplyState(list){
-    var seen={};
-    (list||[]).forEach(function(p){
-      if(!p || p.id===mp.myId) return;
-      seen[p.id]=true;
-      var r=mpEnsureRemote(p.id, mpCleanName(p.name)||'Climber');
-      r.tx=Math.max(-45,Math.min(45,+p.x||0));
-      r.ty=Math.max(-10,Math.min(400,+p.y||0));
-      r.tz=Math.max(-45,Math.min(45,+p.z||0));
-      r.tyaw=+p.yaw||0; r.seen=performance.now();
-      r.mesh.visible=!!p.playing;
-    });
-    for(var id in mp.remotes) if(!seen[id]) mpRemoveRemote(id);
+  function mpClamp(v,lo,hi){ v=+v||0; return Math.max(lo,Math.min(hi,v)); }
+  function mpApplyPacket(a,id,name){
+    if(!Array.isArray(a)||a[0]!==1||!id||id===mp.myId) return false;
+    var r=mpEnsureRemote(id,name||'Climber'), seq=+a[2]||0;
+    if(r.seq>=0 && seq<=r.seq && r.seq-seq<500000000) return false; // stale / reordered
+    r.seq=seq;
+    r.sx=mpClamp(a[3],-45,45); r.sy=mpClamp(a[4],-10,500); r.sz=mpClamp(a[5],-45,45);
+    r.tyaw=+a[6]||0;
+    r.vx=mpClamp(a[7],-20,20); r.vy=mpClamp(a[8],-30,30); r.vz=mpClamp(a[9],-20,20);
+    r.playing=!!((+a[10]||0)&1); r.grounded=!!((+a[10]||0)&2);
+    var np=+a[11]||0; if(!(r.phase>np&&r.phase-np<0.6)) r.phase=np; r.blend=mpClamp(a[12],0,1);
+    r.seen=performance.now(); r.mesh.visible=r.playing;
+    return true;
+  }
+  function mpSlotPlayer(slot){
+    if(slot===0) return {id:'host',name:(mp.hostName||'Host')};
+    for(var id in mp.players) if(mp.players[id].slot===slot) return {id:id,name:mp.players[id].name};
+    return null;
+  }
+  function mpSendPosTo(id,packet){
+    var c=mp.posConns[id];
+    if(!(c&&c.open)) c=mp.conns[id];
+    if(c&&c.open){ try{ c.send(packet); }catch(e){} }
   }
   function mpBroadcastRoster(){
     if(mp.mode!=='host') return;
@@ -1556,9 +1598,11 @@
       try{ pend.conn.send({t:'denied', reason:'Room is full'}); pend.conn.close(); }catch(e){}
       mpRenderPanel(); return;
     }
-    mp.players[id]={name:pend.name, state:{x:0,y:0.28,z:0,yaw:Math.PI,playing:false,h:0}};
+    var used={0:true}; for(var uid in mp.players) used[mp.players[uid].slot]=true;
+    var slot=1; while(used[slot]) slot++;
+    mp.players[id]={name:pend.name, slot:slot};
     mp.conns[id]=pend.conn;
-    try{ pend.conn.send({t:'approved', hostName:playerName, players:mpRosterList()}); }catch(e){}
+    try{ pend.conn.send({t:'approved', hostName:playerName, slot:slot, players:mpRosterList()}); }catch(e){}
     showToast('✅ '+pend.name+' joined your room');
     mpSetStatus('Room '+mp.code+' — share the code. You approve every join.');
     mpBroadcastRoster(); mpRenderPanel();
@@ -1572,8 +1616,17 @@
     mpRenderPanel();
   }
   function mpHostHandleData(conn,data){
-    if(!data || typeof data!=='object') return;
     var id=conn.peer;
+    if(Array.isArray(data)){
+      if(!mp.players[id]) return; // unapproved peers get/send nothing
+      data[1]=mp.players[id].slot; // never trust a claimed slot
+      if(mpApplyPacket(data,id,mp.players[id].name)){
+        // Relay immediately to other approved players — no waiting for a host tick.
+        for(var cid in mp.conns) if(cid!==id) mpSendPosTo(cid,data);
+      }
+      return;
+    }
+    if(!data || typeof data!=='object') return;
     if(data.t==='join'){
       var name=mpCleanName(data.name);
       if(!name){ try{ conn.send({t:'denied', reason:'Enter a player name first'}); }catch(e){} return; }
@@ -1582,9 +1635,6 @@
       showToast('👋 '+name+' wants to join — approve or deny');
       beep(660,0.12,'triangle',0.09);
       mpRenderPanel();
-    } else if(data.t==='pos' && mp.players[id]){
-      mp.players[id].state={x:+data.x||0,y:+data.y||0,z:+data.z||0,yaw:+data.yaw||0,
-                            playing:!!data.playing,h:Math.round(+data.h||0)};
     } else if(data.t==='name' && mp.players[id]){
       var nn=mpCleanName(data.name); if(nn){ mp.players[id].name=nn; mpBroadcastRoster(); mpRenderPanel(); }
     }
@@ -1592,18 +1642,20 @@
   function mpDropConnection(id){
     var wasPending=!!mp.pending[id];
     var name=(mp.players[id]&&mp.players[id].name)||(mp.pending[id]&&mp.pending[id].name);
-    delete mp.pending[id]; delete mp.players[id]; delete mp.conns[id];
+    delete mp.pending[id]; delete mp.players[id]; delete mp.conns[id]; delete mp.posConns[id];
     mpRemoveRemote(id);
     if(name && !wasPending) showToast('👋 '+name+' left');
     mpBroadcastRoster(); mpRenderPanel();
   }
   function mpLeave(silent){
     if(mp.hostConn){ try{ mp.hostConn.close(); }catch(e){} }
+    if(mp.hostPosConn){ try{ mp.hostPosConn.close(); }catch(e){} }
+    for(var pcid in mp.posConns){ try{ mp.posConns[pcid].close(); }catch(e){} }
     for(var id in mp.conns){ try{ mp.conns[id].close(); }catch(e){} }
     for(var pid in mp.pending){ try{ mp.pending[pid].conn.close(); }catch(e){} }
     if(mp.peer){ try{ mp.peer.destroy(); }catch(e){} }
     mp={mode:'none', peer:null, code:'', hostConn:null, conns:{}, pending:{},
-        players:{}, remotes:mp.remotes, sendAcc:0, hostRetries:0, myId:''};
+        players:{}, remotes:mp.remotes, posConns:{}, hostPosConn:null, sendAcc:0, hostRetries:0, myId:'', mySlot:0, seq:0};
     mpClearRemotes();
     mpSetStatus('Single player, or host / join a room.');
     mpRenderPanel();
@@ -1645,6 +1697,14 @@
       mpRenderPanel();
     });
     peer.on('connection',function(conn){
+      var isPos=conn.metadata&&conn.metadata.k==='pos';
+      if(isPos){
+        if(!mp.players[conn.peer]){ try{ conn.close(); }catch(e){} return; }
+        mp.posConns[conn.peer]=conn;
+        conn.on('data',function(data){ mpHostHandleData(conn,data); });
+        conn.on('close',function(){ if(mp.posConns[conn.peer]===conn) delete mp.posConns[conn.peer]; });
+        return;
+      }
       conn.on('data',function(data){ mpHostHandleData(conn,data); });
       conn.on('close',function(){ mpDropConnection(conn.peer); });
       conn.on('error',function(){ mpDropConnection(conn.peer); });
@@ -1676,9 +1736,26 @@
         mpRenderPanel();
       });
       conn.on('data',function(data){
+        if(Array.isArray(data)){
+          if(mp.mode!=='joined') return;
+          var sp=mpSlotPlayer(+data[1]||0);
+          if(sp && (+data[1]||0)!==mp.mySlot) mpApplyPacket(data,sp.id,sp.name);
+          return;
+        }
         if(!data || typeof data!=='object') return;
         if(data.t==='approved'){
-          mp.mode='joined';
+          mp.mode='joined'; mp.mySlot=+data.slot||0; mp.hostName=data.hostName||'Host';
+          // Separate unreliable/unordered channel for 60 Hz positions;
+          // join/approve/deny/roster stay on the reliable connection.
+          try{
+            var pc=peer.connect(mpPeerIdFor(code),{reliable:false,metadata:{k:'pos'}});
+            mp.hostPosConn=pc;
+            pc.on('data',function(d){
+              if(!Array.isArray(d)||mp.mode!=='joined') return;
+              var sp2=mpSlotPlayer(+d[1]||0);
+              if(sp2 && (+d[1]||0)!==mp.mySlot) mpApplyPacket(d,sp2.id,sp2.name);
+            });
+          }catch(e){}
           mpSetStatus('Approved! You are in room '+code+'. Tap START CLIMBING.');
           showToast('✅ Host approved you — start climbing!');
           beep(880,0.12,'triangle',0.09);
@@ -1691,10 +1768,10 @@
         } else if(data.t==='roster' && mp.mode==='joined'){
           var others=(data.players||[]).filter(function(p){ return p.id!==mp.myId; });
           mp.players={};
-          others.forEach(function(p){ mp.players[p.id]={name:mpCleanName(p.name)||'Climber'}; });
+          others.forEach(function(p){ mp.players[p.id]={name:mpCleanName(p.name)||'Climber',slot:+p.slot||0}; if(p.host) mp.hostName=p.name; });
+          var keep={host:true}; others.forEach(function(p){keep[p.id]=true;});
+          for(var rid in mp.remotes) if(!keep[rid]) mpRemoveRemote(rid);
           mpRenderPanel();
-        } else if(data.t==='state' && mp.mode==='joined'){
-          mpApplyState(data.players);
         }
       });
       conn.on('close',function(){
@@ -1720,38 +1797,73 @@
     if(mp.mode==='host'){ mpBroadcastRoster(); mpRenderPanel(); }
     else if(mp.mode==='joined' && mp.hostConn){ try{ mp.hostConn.send({t:'name', name:playerName}); }catch(e){} }
   };
+  function mpAnimateRemote(r,dt){
+    var u=r.mesh.userData, speed2d=Math.hypot(r.vx,r.vz);
+    var walking=r.playing&&r.grounded&&speed2d>0.4;
+    if(walking) r.phase+=speed2d*dt*1.85;
+    var targetBlend=walking?Math.min(1,speed2d/3.2):0;
+    r.blend+=(targetBlend-r.blend)*Math.min(1,dt*10);
+    r.bob=0;
+    if(r.playing&&!r.grounded){
+      var airK=Math.min(1,dt*8);
+      u.legL.rotation.x+=(0.62-u.legL.rotation.x)*airK;
+      u.legR.rotation.x+=(-0.48-u.legR.rotation.x)*airK;
+      u.legL.rotation.z+=(0.06-u.legL.rotation.z)*airK;
+      u.legR.rotation.z+=(-0.06-u.legR.rotation.z)*airK;
+      u.armL.rotation.x+=(-0.85-u.armL.rotation.x)*airK;
+      u.armR.rotation.x+=(-0.85-u.armR.rotation.x)*airK;
+      r.blend=0;
+    } else if(r.blend>0.01){
+      var sL=Math.sin(r.phase),sR=Math.sin(r.phase+Math.PI);
+      var liftL=Math.max(0,Math.sin(r.phase+0.6))*0.18;
+      var liftR=Math.max(0,Math.sin(r.phase+Math.PI+0.6))*0.18;
+      u.legL.rotation.x=(sL*0.78-liftL)*r.blend;
+      u.legR.rotation.x=(sR*0.78-liftR)*r.blend;
+      u.legL.rotation.z=0.03*r.blend; u.legR.rotation.z=-0.03*r.blend;
+      u.armL.rotation.x=(sR*0.62)*r.blend;
+      u.armR.rotation.x=(sL*0.62)*r.blend;
+      r.bob=Math.abs(Math.sin(r.phase))*0.055*r.blend;
+      r.mesh.rotation.z=Math.sin(r.phase)*0.028*r.blend;
+    } else {
+      var idleK=Math.pow(0.82,dt*60);
+      u.legL.rotation.x*=idleK;u.legR.rotation.x*=idleK;
+      u.legL.rotation.z*=idleK;u.legR.rotation.z*=idleK;
+      u.armL.rotation.x*=idleK;u.armR.rotation.x*=idleK;
+      r.mesh.rotation.z*=idleK;
+    }
+  }
   window.__mpTick=function(dt){
-    // smooth remote climbers toward their last reported spot
+    var now=performance.now();
     for(var id in mp.remotes){
       var r=mp.remotes[id]; if(!r.mesh.visible) continue;
-      var k=Math.min(1,dt*10);
-      r.mesh.position.x+=(r.tx-r.mesh.position.x)*k;
-      r.mesh.position.y+=(r.ty-r.mesh.position.y)*k;
-      r.mesh.position.z+=(r.tz-r.mesh.position.z)*k;
-      var dy=r.tyaw-r.mesh.rotation.y;
-      while(dy>Math.PI)dy-=Math.PI*2; while(dy<-Math.PI)dy+=Math.PI*2;
-      r.mesh.rotation.y+=dy*k;
+      // Dead reckoning: predict from the newest sample + velocity (incl.
+      // gravity while airborne), capped so a stall cannot fling anyone.
+      var age=Math.min(0.18,Math.max(0,(now-r.seen)/1000));
+      var px=r.sx+r.vx*age, pz=r.sz+r.vz*age;
+      var py=r.grounded?r.sy:r.sy+r.vy*age+0.5*(-26)*age*age;
+      var dx=px-r.mesh.position.x, dy=py-r.baseY, dz=pz-r.mesh.position.z;
+      if(dx*dx+dy*dy+dz*dz>6.25){ // respawn / teleport: snap, no long slide
+        r.mesh.position.x=px;r.mesh.position.z=pz;r.baseY=py;
+      } else {
+        var k=1-Math.exp(-dt*30); // tight tracking of the predicted spot
+        r.mesh.position.x+=dx*k; r.baseY+=dy*k; r.mesh.position.z+=dz*k;
+      }
+      var dYaw=r.tyaw-r.mesh.rotation.y;
+      while(dYaw>Math.PI)dYaw-=Math.PI*2; while(dYaw<-Math.PI)dYaw+=Math.PI*2;
+      r.mesh.rotation.y+=dYaw*(1-Math.exp(-dt*30));
+      mpAnimateRemote(r,dt);
+      r.mesh.position.y=r.baseY+r.bob;
     }
     if(mp.mode!=='host' && mp.mode!=='joined') return;
     mp.sendAcc+=dt;
     if(mp.sendAcc<MP_SEND_EVERY) return;
-    mp.sendAcc=0;
+    mp.sendAcc%=MP_SEND_EVERY;
+    var packet=mpMyPacket();
     if(mp.mode==='joined'){
-      if(mp.hostConn && mp.hostConn.open){
-        var s=mpMyState(); s.t='pos';
-        try{ mp.hostConn.send(s); }catch(e){}
-      }
-    } else if(mp.mode==='host'){
-      var list=[{id:mp.myId,name:playerName}];
-      var mine=mpMyState(); for(var k1 in mine) list[0][k1]=mine[k1];
-      for(var pid in mp.players){
-        var st=mp.players[pid].state||{};
-        list.push({id:pid,name:mp.players[pid].name,x:st.x,y:st.y,z:st.z,
-                   yaw:st.yaw,playing:st.playing,h:st.h});
-      }
-      mpApplyState(list);
-      var msg={t:'state', players:list};
-      for(var cid in mp.conns){ try{ mp.conns[cid].send(msg); }catch(e){} }
+      var c=(mp.hostPosConn&&mp.hostPosConn.open)?mp.hostPosConn:mp.hostConn;
+      if(c&&c.open){ try{ c.send(packet); }catch(e){} }
+    } else {
+      for(var cid in mp.conns) mpSendPosTo(cid,packet);
     }
   };
   document.getElementById('mpHostBtn').addEventListener('click',function(){ mpStartHost(false); });
@@ -1771,7 +1883,9 @@
   window.addEventListener('beforeunload',function(){ if(mp.peer){ try{ mp.peer.destroy(); }catch(e){} } });
   // exposed for logic tests
   window.__mpTest={mp:mp, approve:mpApprove, deny:mpDeny, hostData:mpHostHandleData,
-                   makeCode:mpMakeCode, peerIdFor:mpPeerIdFor, cleanName:mpCleanName};
+                   makeCode:mpMakeCode, peerIdFor:mpPeerIdFor, cleanName:mpCleanName,
+                   applyPacket:mpApplyPacket, myPacket:mpMyPacket, sendEvery:MP_SEND_EVERY,
+                   makeRemote:mpMakeRemote, animateRemote:mpAnimateRemote};
 
   resize();
   // initial camera
