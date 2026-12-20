@@ -355,7 +355,7 @@
     var pommel=new THREE.Mesh(new THREE.SphereGeometry(0.065,10,8), matGold);
     pommel.position.y=-0.20; grp.add(pommel);
     grp.position.set(0,-0.52,0.04);
-    grp.rotation.x=-0.55; grp.rotation.z=0.25; // angled in the right hand
+    grp.rotation.x=1.20; grp.rotation.z=0.12; // blade faces forward, angled up in the right hand
     return grp;
   }
   var localSword=makeSword(); armR.add(localSword); armR.userData.sword=localSword;
@@ -892,15 +892,15 @@
     arm.rotation.z=pose.armZ;
     var sword=arm.userData&&arm.userData.sword;
     if(sword){
-      sword.rotation.x=-0.55+pose.swordX;
-      sword.rotation.z=0.25+pose.swordZ;
+      sword.rotation.x=1.20+pose.swordX;
+      sword.rotation.z=0.12+pose.swordZ;
     }
   }
   function resetSwordSwing(arm){
     arm.rotation.y=0;
     arm.rotation.z=0;
     var sword=arm.userData&&arm.userData.sword;
-    if(sword){ sword.rotation.x=-0.55; sword.rotation.z=0.25; }
+    if(sword){ sword.rotation.x=1.20; sword.rotation.z=0.12; }
   }
   function swordKnock(ax,ay,az,ayaw,bx,by,bz){
     // Returns the knockback velocity for a victim at (bx,by,bz) hit by an
