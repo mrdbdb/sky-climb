@@ -4,7 +4,7 @@
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
 <meta name="color-scheme" content="dark"/>
-<link rel="icon" href="data:,"/>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='18' width='56' height='30' rx='15' fill='%237c3aed'/%3E%3Cpath d='M18 27h6v6h6v6h-6v6h-6v-6h-6v-6h6z' fill='%23ffffff'/%3E%3Ccircle cx='45' cy='29' r='4' fill='%23ffb02e'/%3E%3Ccircle cx='53' cy='37' r='4' fill='%23fb7185'/%3E%3Ccircle cx='37' cy='37' r='4' fill='%232fb457'/%3E%3C/svg%3E"/>
 <title>Sky Climb</title>
 <style>
   :root{ --hud-bg: rgba(10,18,28,.78); --hud-border: rgba(255,255,255,.14); --accent:#ffb02e; --accent2:#2fb457; --text:#f2f7f5; }
@@ -47,6 +47,11 @@
   #jumpTouch.held{filter:brightness(1.1); transform:scale(.95)}
   #doorTouch{width:84px; min-height:52px; border-radius:14px !important; font-size:14px !important; letter-spacing:.04em}
   #doorTouch.held{background:var(--accent); color:#111}
+  #swingTouch{width:84px; min-height:52px; border-radius:14px !important; font-size:14px !important; letter-spacing:.04em}
+  #swingTouch.held{background:var(--accent); color:#111}
+  #doorPrompt{position:absolute; left:50%; bottom:150px; transform:translateX(-50%); background:rgba(8,20,32,.92); border:2px solid var(--accent); color:#fff; padding:10px 18px; border-radius:999px; font-size:17px; font-weight:900; letter-spacing:.02em; opacity:0; transition:opacity .18s; pointer-events:none; white-space:nowrap; z-index:35; box-shadow:0 8px 24px rgba(0,0,0,.4)}
+  #doorPrompt.show{opacity:1}
+  @media (max-width:640px){ #doorPrompt{bottom:196px; font-size:15px; padding:9px 14px} }
   .nameRow{display:flex; gap:8px; align-items:center; margin:0 0 12px}
   .nameRow label{font-size:13px; font-weight:800; white-space:nowrap}
   .nameRow input{flex:1; min-width:0; border:1px solid rgba(255,255,255,.25); background:rgba(255,255,255,.08); color:#fff; border-radius:10px; padding:11px 12px; font-size:15px; font-weight:700}
@@ -102,7 +107,7 @@
 <div id="gameWrap">
   <div id="hud">
     <div class="hudPlate" id="titlePlate">
-      <div id="titleSmall">SKY CLIMB <span>• PLATFORM JUMP</span></div>
+      <div id="titleSmall">🎮 SKY CLIMB <span>• PLATFORM JUMP</span></div>
       <div style="font-size:12px; opacity:.85; margin-top:2px;">Climb the tower. Don't fall.</div>
     </div>
     <div style="display:flex; gap:8px; align-items:flex-start; flex-wrap:wrap; justify-content:flex-end;">
@@ -117,18 +122,19 @@
 
   <div id="heightBarWrap"><div id="heightBar"></div></div>
   <div id="toast">Ready</div>
+  <div id="doorPrompt"></div>
   <div id="errorBox"></div>
 
   <div id="overlay">
     <div id="overlayCard">
-      <div style="font-size:12px; letter-spacing:.14em; font-weight:800; color:var(--accent2);">HOW HIGH CAN YOU GO?</div>
+      <div style="font-size:12px; letter-spacing:.14em; font-weight:800; color:var(--accent2);">🎮 HOW HIGH CAN YOU GO?</div>
       <h1>Jump up.<br/><em>Don't look down.</em></h1>
-      <p>You're the little climber in the orange jacket and teal cap. Hop from platform to platform and climb as high as you can. There's a two-story mansion waiting for you at <b style="color:#fff;">100 meters</b>, and the same mansion again every 100 meters after that — 200, 300 and 400 — each with its own sign. Press <b style="color:#fff;">D</b> (or tap DOOR) at the mansion door to open it and find the gold trophy inside. The tower is exactly the same every time you play, so you can learn every jump. You have <b style="color:#fff;">3 lives</b> (the hearts at the top). A bad fall costs one life and puts you back on the highest platform you reached — lose all 3 and the climb is over.</p>
+      <p>You're the little climber in the orange jacket and teal cap. Hop from platform to platform and climb as high as you can. There's a two-story mansion waiting for you at <b style="color:#fff;">100 meters</b>, and the same mansion again every 100 meters after that — <b style="color:#fff;">100 mansions</b> in all, all the way up to <b style="color:#fff;">10,000 meters</b>, each with its own sign. When you're near a mansion door, words on your screen tell you to press <b style="color:#fff;">D</b> (or tap DOOR) to open it — the gold trophy is right inside the door, easy to grab. You also carry a <b style="color:#fff;">sword</b>: click your mouse (or tap SWING) to swing it and knock other players flying! The tower is exactly the same every time you play, so you can learn every jump. You have <b style="color:#fff;">3 lives</b> (the hearts at the top). A bad fall costs one life and puts you back on the highest platform you reached — lose all 3 and the climb is over.</p>
       <div class="controlsGrid">
         <div><b>Walk &amp; Turn</b><br/><kbd>↑</kbd> forward &nbsp;<kbd>↓</kbd> back<br/><kbd>←</kbd> <kbd>→</kbd> turn left / right<br/><span style="opacity:.85">You walk where you face. Turn only with <kbd>←</kbd> <kbd>→</kbd>. On phone: use the D-pad — the side buttons turn you.</span></div>
         <div><b>Jump</b><br/><kbd>SPACE</kbd> to jump<br/><span style="opacity:.85">Hold <kbd>↑</kbd> to leap forward — turn with <kbd>←</kbd> <kbd>→</kbd> even in the air. On phone: hold a D-pad button with one finger and tap JUMP with another — they work at the same time. You have 3 lives: a bad fall costs a heart and respawns you on your highest platform. Lose all 3 hearts and press <kbd>SPACE</kbd> to restart with 3 fresh lives.</span></div>
-        <div><b>Camera</b><br/><span style="opacity:.85">The camera stays fixed behind your climber in third-person view. It turns only when you turn with <kbd>←</kbd> <kbd>→</kbd> — the mouse does nothing.</span></div>
-        <div><b>Goal</b><br/>Land on the next platform above you and reach the mansions every 100 m — 100, 200, 300, then 400. Press <kbd>D</kbd> or tap DOOR at a mansion door to open and close it, and find the trophy inside. The tower never changes — every platform is in the same place every game. The higher you climb, the smaller and farther apart the platforms get — same distance for a stretch, then a bigger jump. No platform sits on top of another, so every jump moves sideways as well as up. Green platforms are steady, orange ones move side to side, and the small pink ones are tricky.</div>
+        <div><b>Sword &amp; Camera</b><br/><span style="opacity:.85">Click your <b style="color:#fff;">mouse</b> to swing your sword — hit another player and they get knocked back and launched into the air! On phone, tap <b style="color:#fff;">SWING</b>. The camera stays fixed behind your climber and turns only when you turn with <kbd>←</kbd> <kbd>→</kbd>.</span></div>
+        <div><b>Goal</b><br/>Land on the next platform above you and reach the mansions every 100 m — 100 mansions, up to 10,000 m! Near a mansion door, on-screen words tell you to press <kbd>D</kbd> (or tap DOOR) to open it, and the trophy is right inside the door. The tower never changes — every platform is in the same place every game. The higher you climb, the smaller and farther apart the platforms get — same distance for a stretch, then a bigger jump. No platform sits on top of another, so every jump moves sideways as well as up. Green platforms are steady, orange ones move side to side, and the small pink ones are tricky.</div>
       </div>
       <div class="nameRow">
         <label for="playerNameInput">Player name (required)</label>
@@ -146,7 +152,7 @@
         <div id="mpStatus">Single player, or host / join a room.</div>
       </div>
       <button id="startBtn">▶ &nbsp;START CLIMBING</button>
-      <div class="tiny">You need a player name to play. Walk with ↑, turn with ← → only, jump with Space, press D at a mansion door. Your player name is saved on this device.</div>
+      <div class="tiny">You need a player name to play. Walk with ↑, turn with ← → only, jump with Space, press D at a mansion door, click to swing your sword. Your player name is saved on this device.</div>
     </div>
   </div>
 
@@ -173,6 +179,7 @@
       <div class="empty"></div><div class="empty"></div><div class="empty"></div>
     </div>
     <div class="actionBtns">
+      <button id="swingTouch" aria-label="Swing your sword">⚔️ SWING</button>
       <button id="doorTouch" aria-label="Open or close the mansion door">DOOR</button>
       <button id="jumpTouch">JUMP</button>
     </div>
@@ -204,6 +211,7 @@
   function sLand(){ beep(180,0.08,'sine',0.10); }
   function sChime(){ beep(880,0.10,'sine',0.12); setTimeout(function(){beep(1320,0.14,'sine',0.10)},70); }
   function sFall(){ beep(300,0.35,'sawtooth',0.07); }
+  function sSwing(){ beep(980,0.07,'triangle',0.06); setTimeout(function(){beep(560,0.09,'triangle',0.06)},45); }
 
   // --- Three setup ---
   var wrap=document.getElementById('gameWrap');
@@ -330,6 +338,27 @@
   }
   var armL=makeArm(-0.48);
   var armR=makeArm(0.48);
+  // Sword in the right hand — every player (local and remote) holds the
+  // same one. Click the mouse (or tap SWING) to swing it.
+  function makeSword(){
+    var grp=new THREE.Group();
+    var bladeMat=new THREE.MeshStandardMaterial({color:0xdfe9f2, roughness:0.25, metalness:0.85, emissive:0x334455, emissiveIntensity:0.35});
+    var blade=addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.10,0.95,0.035), bladeMat));
+    blade.position.y=0.58; blade.castShadow=true; grp.add(blade);
+    var tip=new THREE.Mesh(new THREE.ConeGeometry(0.075,0.22,4), bladeMat);
+    tip.position.y=1.16; tip.rotation.y=Math.PI/4; tip.scale.z=0.35; grp.add(tip);
+    var guard=new THREE.Mesh(new THREE.BoxGeometry(0.34,0.07,0.09), matGold);
+    guard.position.y=0.09; grp.add(guard);
+    var grip=new THREE.Mesh(new THREE.CylinderGeometry(0.045,0.045,0.24,10),
+      new THREE.MeshStandardMaterial({color:0x6e4a2a, roughness:0.9}));
+    grip.position.y=-0.06; grp.add(grip);
+    var pommel=new THREE.Mesh(new THREE.SphereGeometry(0.065,10,8), matGold);
+    pommel.position.y=-0.20; grp.add(pommel);
+    grp.position.set(0,-0.52,0.04);
+    grp.rotation.x=-0.55; grp.rotation.z=-0.25;
+    return grp;
+  }
+  armR.add(makeSword());
   // head
   var head=new THREE.Mesh(new THREE.SphereGeometry(0.30,20,16), new THREE.MeshStandardMaterial({color:0xe8b088, roughness:STYLE_ROUGHNESS, metalness:0}));
   head.position.y=1.42; head.castShadow=true; player.add(head);
@@ -389,9 +418,13 @@
   var terrainPlat={mesh:groundMesh, w:GROUND_SIZE, d:GROUND_SIZE, topY:GROUND_TOP, thick:GROUND_THICK, baseX:0, baseZ:0, kind:'ground', moving:false, range:0, speed:0, phase:0};
   // Everything solid the player can collide with: the tower platforms + the ground
   var solids=[];
-  function refreshSolids(){ solids=platforms.slice(); solids.push(terrainPlat); for(var i=0;i<houseSolids.length;i++) solids.push(houseSolids[i]); }
+  function refreshSolids(){
+    solids=platforms.slice(); solids.push(terrainPlat);
+    for(var i=0;i<houseSolids.length;i++) solids.push(houseSolids[i]);
+    solids.sort(function(a,b){ return a.topY-b.topY; }); // for nearSolids()
+  }
 
-  var TOTAL_PLAT=90;
+  var TOTAL_PLAT=4000; // safety cap — the tower ends 12 platforms past the 100th mansion (10,000 m)
   // PROGRESSIVE spacing: gaps get BIGGER and BIGGER as you climb higher, never smaller.
   // t = 0 at the bottom of the tower, 1 at the very top.
   var towerTopY=300; // actual cumulative height of the tower, set by buildTower() for the height bar
@@ -412,6 +445,7 @@
   // stand on it. buildTower() puts a deck at 100 m, then the identical
   // house again at 200, 300, 400 — every hundred meters up the tower.
   var HOUSE_EVERY_M=100;
+  var HOUSE_COUNT=100; // 100 mansions: 100 m, 200 m, … 10,000 m
   var housePlats=[];       // the wide deck platforms the houses sit on
   var houseSolids=[];      // extra solid boxes (house walls + roof steps, all houses)
   var housesReached={};    // heightM -> true, so each mansion toasts once per run
@@ -453,6 +487,7 @@
     var alongX=(offX!==0); // house front faces the yard, i.e. back toward deck centre
     var worldW=alongX?D:W, worldD=alongX?W:D;
     var g=new THREE.Group();
+    var extras=new THREE.Group(); platGroup.add(extras); // tree/sign/bushes, culled with the mansion
     g.position.set(houseX, baseY, houseZ);
     g.rotation.y=Math.atan2(-offX,-offZ); // local +Z (door side) faces the yard
     platGroup.add(g);
@@ -537,11 +572,19 @@
     localSolid( 1.65, D/2+1.15, 0.36, 0.36, baseY+2.62, 2.62);
     // The closed door blocks the doorway; opening it lifts this solid away
     var doorSolid=localSolid(0, D/2-0.05, 1.2, 0.3, baseY+2.3, 2.3, 'door');
-    // Spinning gold trophy inside, on a pedestal at the back of the hall
-    var trophy=new THREE.Group(); trophy.position.set(0,0,-1.15); g.add(trophy);
-    var ped=new THREE.Mesh(new THREE.CylinderGeometry(0.42,0.5,0.85,14), matTrim);
-    ped.position.y=0.43; ped.castShadow=true; trophy.add(ped);
-    var cup=new THREE.Group(); cup.position.y=0.85; trophy.add(cup);
+    // Spinning gold trophy right inside the door on a low pedestal, with a
+    // glowing ring on the floor — easy to reach and grab as soon as you
+    // walk in (generous pickup radius in the game loop).
+    var trophy=new THREE.Group(); trophy.position.set(0,0,0.95); g.add(trophy);
+    var glowRing=new THREE.Mesh(new THREE.TorusGeometry(0.95,0.06,8,28),
+      new THREE.MeshBasicMaterial({color:0xffc81a, fog:false}));
+    glowRing.rotation.x=Math.PI/2; glowRing.position.y=0.07; trophy.add(glowRing);
+    var glowDisc=new THREE.Mesh(new THREE.CircleGeometry(0.95,28),
+      new THREE.MeshBasicMaterial({color:0xffc81a, transparent:true, opacity:0.22, depthWrite:false, fog:false}));
+    glowDisc.rotation.x=-Math.PI/2; glowDisc.position.y=0.05; trophy.add(glowDisc);
+    var ped=new THREE.Mesh(new THREE.CylinderGeometry(0.42,0.5,0.45,14), matTrim);
+    ped.position.y=0.23; ped.castShadow=true; trophy.add(ped);
+    var cup=new THREE.Group(); cup.position.y=0.45; cup.scale.set(1.35,1.35,1.35); trophy.add(cup);
     var cupBase=new THREE.Mesh(new THREE.CylinderGeometry(0.3,0.34,0.12,14), matGold); cupBase.position.y=0.06; cup.add(cupBase);
     var cupStem=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.13,0.3,10), matGold); cupStem.position.y=0.27; cup.add(cupStem);
     var cupBowl=new THREE.Mesh(new THREE.CylinderGeometry(0.44,0.2,0.58,16), matGold); cupBowl.position.y=0.7; cupBowl.castShadow=true; cup.add(cupBowl);
@@ -554,8 +597,8 @@
     mansions.push({
       heightM:heightM, baseY:baseY, open:false, collected:false,
       doorX:houseX+fX*(D/2), doorZ:houseZ+fZ*(D/2),
-      doorPivot:doorPivot, doorSolid:doorSolid,
-      trophy:trophy, trophyX:houseX-fX*1.15, trophyZ:houseZ-fZ*1.15
+      doorPivot:doorPivot, doorSolid:doorSolid, group:g, extras:extras, fX:fX, fZ:fZ,
+      trophy:trophy, trophyX:houseX+fX*0.95, trophyZ:houseZ+fZ*0.95
     });
     for(var s=0;s<3;s++){
       var shrink=1-(s+1)/3.4;
@@ -565,11 +608,11 @@
     // A little tree and bushes in the yard corners (clear of the jump path)
     var treeX=hx-offX*1.55+ (alongX?0:3.9), treeZ=hz-offZ*1.55+(alongX?3.9:0);
     var trunk=new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.22,1.3,8), matTrunk);
-    trunk.position.set(treeX,baseY+0.65,treeZ); trunk.castShadow=true; platGroup.add(trunk);
+    trunk.position.set(treeX,baseY+0.65,treeZ); trunk.castShadow=true; extras.add(trunk);
     var leaves=new THREE.Mesh(new THREE.SphereGeometry(1.05,14,12), matLeaves);
-    leaves.position.set(treeX,baseY+2.05,treeZ); leaves.castShadow=true; platGroup.add(leaves);
+    leaves.position.set(treeX,baseY+2.05,treeZ); leaves.castShadow=true; extras.add(leaves);
     var leaves2=new THREE.Mesh(new THREE.SphereGeometry(0.7,12,10), matLeaves);
-    leaves2.position.set(treeX+0.55,baseY+1.55,treeZ+0.3); leaves2.castShadow=true; platGroup.add(leaves2);
+    leaves2.position.set(treeX+0.55,baseY+1.55,treeZ+0.3); leaves2.castShadow=true; extras.add(leaves2);
     houseSolids.push(solidBox(treeX,treeZ,0.5,0.5,baseY+1.3,1.3));
     var bushPos=[[hx+3.9,hz-3.9],[hx-3.9,hz+3.9]];
     var bushPlaced=[];
@@ -577,7 +620,7 @@
       // keep bushes out of the house footprint
       if(Math.abs(bushPos[bi][0]-houseX)<worldW/2+0.8 && Math.abs(bushPos[bi][1]-houseZ)<worldD/2+0.8) continue;
       var bush=new THREE.Mesh(new THREE.SphereGeometry(0.55,12,10), matBush);
-      bush.position.set(bushPos[bi][0],baseY+0.42,bushPos[bi][1]); bush.castShadow=true; platGroup.add(bush);
+      bush.position.set(bushPos[bi][0],baseY+0.42,bushPos[bi][1]); bush.castShadow=true; extras.add(bush);
       bushPlaced.push(bushPos[bi]);
     }
     // Sign by the landing yard, facing the platform you jump from, with
@@ -615,19 +658,19 @@
       }
     }
     var post=new THREE.Mesh(new THREE.BoxGeometry(0.14,1.5,0.14), matTrunk);
-    post.position.set(signX,baseY+0.75,signZ); post.castShadow=true; platGroup.add(post);
+    post.position.set(signX,baseY+0.75,signZ); post.castShadow=true; extras.add(post);
     houseSolids.push(solidBox(signX,signZ,0.34,0.34,baseY+1.5,1.5));
     var signGroup=new THREE.Group();
     signGroup.position.set(signX,baseY+1.75,signZ);
     signGroup.rotation.y=Math.atan2(a.mesh.position.x-signX, a.mesh.position.z-signZ);
-    platGroup.add(signGroup);
+    extras.add(signGroup);
     var board=new THREE.Mesh(new THREE.BoxGeometry(1.9,0.95,0.1), matDeck);
     board.castShadow=true; signGroup.add(board);
     var cv=document.createElement('canvas'); cv.width=256; cv.height=128;
     var cx2=cv.getContext('2d');
     cx2.fillStyle='#7a4a21'; cx2.fillRect(0,0,256,128);
     cx2.strokeStyle='#fff1cf'; cx2.lineWidth=8; cx2.strokeRect(8,8,240,112);
-    cx2.fillStyle='#ffffff'; cx2.font='900 58px "Avenir Next", system-ui, sans-serif';
+    cx2.fillStyle='#ffffff'; cx2.font='900 '+(heightM>=10000?44:(heightM>=1000?52:58))+'px "Avenir Next", system-ui, sans-serif';
     cx2.textAlign='center'; cx2.textBaseline='middle';
     cx2.fillText(heightM+' m',128,68);
     var tex=new THREE.CanvasTexture(cv);
@@ -649,10 +692,16 @@
   // the base footprint still never overlaps another, and a moving
   // platform's slide path still clears everything near it vertically.
   var SPOT_OFFSETS=[0];
-  for(var ok2=1;ok2*0.08<=Math.PI+0.001;ok2++){ SPOT_OFFSETS.push(ok2*0.08); SPOT_OFFSETS.push(-ok2*0.08); }
+  for(var ok2=1;ok2*0.16<=Math.PI+0.001;ok2++){ SPOT_OFFSETS.push(ok2*0.16); SPOT_OFFSETS.push(-ok2*0.16); }
   function chooseSpot(px,pz,ang,step,stepOpts,w,mrange,axes,isHouse,y,placed){
     var bound=isHouse?34:35;
-    var margins=[0.45,0.25,0.1,0];
+    // placed is in climbing order. Early on, check every platform; once
+    // the tower is tall, only platforms within 30 units vertically can
+    // be landed on / jumped into, so only those need the clear check
+    // (keeps generating 100 mansions fast).
+    var pStart=0;
+    if(placed.length>90){ while(pStart<placed.length && y-placed[pStart].y>24) pStart++; }
+    var margins=[0.45,0.15,0];
     for(var mi=0;mi<margins.length;mi++){
       var margin=margins[mi], best=null;
       for(var ai=0;ai<axes.length;ai++){
@@ -665,15 +714,17 @@
             var cx=px+Math.cos(a)*st, cz=pz+Math.sin(a)*st;
             if(Math.abs(cx)>bound || Math.abs(cz)>bound) continue;
             var clear=true;
-            for(var pi=0;pi<placed.length;pi++){
+            for(var pi=pStart;pi<placed.length;pi++){
               var p=placed[pi];
               var gx=Math.abs(cx-p.x)-(effW+p.effW)/2;
               var gz=Math.abs(cz-p.z)-(effD+p.effD)/2;
               if(gx<margin && gz<margin){ clear=false; break; }
             }
             if(!clear) continue;
-            var score=Math.abs(off)*1.6+Math.abs(st-step)*1.2+(axis==='z'?0.3:0)+Math.max(0,Math.hypot(cx,cz)-26)*0.1;
-            if(!best || score<best.score) best={score:score,x:cx,z:cz,ang:a,step:st,axis:axis};
+            // Offsets are tried closest-first, so the first clear spot is
+            // the best one — return it immediately (keeps generating the
+            // 100-mansion tower fast; still identical every run).
+            return {x:cx,z:cz,ang:a,step:st,axis:axis};
           }
         }
       }
@@ -692,15 +743,14 @@
           var cx2=px+Math.cos(a2)*st2, cz2=pz+Math.sin(a2)*st2;
           if(Math.abs(cx2)>35 || Math.abs(cz2)>35) continue;
           var clear2=true;
-          for(var pi2=0;pi2<placed.length;pi2++){
+          for(var pi2=pStart;pi2<placed.length;pi2++){
             var p2=placed[pi2];
             if(Math.abs(cx2-p2.x)<(w+p2.w)/2 && Math.abs(cz2-p2.z)<(w+p2.w)/2){ clear2=false; break; }
             if(y-p2.y<14 && Math.abs(cx2-p2.x)<(effW2+p2.w)/2 && Math.abs(cz2-p2.z)<(effD2+p2.w)/2){ clear2=false; break; }
             if(y-p2.y<14 && Math.abs(cx2-p2.x)<(w+p2.effW)/2 && Math.abs(cz2-p2.z)<(w+p2.effD)/2){ clear2=false; break; }
           }
           if(!clear2) continue;
-          var score2=Math.abs(off2)*1.6+Math.abs(st2-step)*1.2+(axis2==='z'?0.3:0);
-          if(!bestB || score2<bestB.score) bestB={score:score2,x:cx2,z:cz2,ang:a2,step:st2,axis:axis2};
+          return {x:cx2,z:cz2,ang:a2,step:st2,axis:axis2};
         }
       }
     }
@@ -710,6 +760,7 @@
             ang:ang, step:step, axis:'x'};
   }
 
+  var towerBuilt=false;
   function buildTower(){
     // Same seed every time -> the identical tower on every run
     seedRng(20261219);
@@ -720,7 +771,7 @@
     // Footprints already placed, for the never-on-top-of-each-other rule
     var placed=[{x:0,z:0,y:0,w:5.2,effW:5.2,effD:5.2}];
     var px=0,pz=0,py=0;
-    var nextHouseM=HOUSE_EVERY_M, houseAng=0, prevWasHouse=false;
+    var nextHouseM=HOUSE_EVERY_M, houseAng=0, prevWasHouse=false, platsAfterTopHouse=0;
     for(var i=1;i<TOTAL_PLAT;i++){
       var t=stageT(i); // stretch-based: same for 10 platforms, then steps up
       // The step that crosses each hundred meters becomes a house deck
@@ -785,12 +836,18 @@
         nextHouseM+=HOUSE_EVERY_M; // the same house again at the next hundred
       }
       prevWasHouse=isHouse;
+      // Past the 100th mansion (10,000 m) the tower ends a few platforms
+      // later — the last one is the top/win platform.
+      if(nextHouseM>HOUSE_EVERY_M*HOUSE_COUNT){
+        platsAfterTopHouse++;
+        if(platsAfterTopHouse>=12) break;
+      }
       // The top platform keeps its normal green colour — no special finish colour.
     }
     towerTopY=py; // tallest platform Y — height bar is now relative to the real progressive tower
     refreshSolids();
   }
-  buildTower();
+  buildTower(); towerBuilt=true;
 
   // --- Game state ---
   var state='title'; // title | playing | over
@@ -809,6 +866,42 @@
   }
   // __LIVES_END__
   var lives=START_LIVES, respawnPlat=null, protectTimer=0;
+  var swingT=0, lastSwingAt=0; // sword swing animation + cooldown
+  // __SWORD_START__
+  var SWORD_RANGE=2.7, SWORD_COOLDOWN_MS=450, SWORD_KNOCK=11.5, SWORD_LAUNCH=13.5;
+  function swordKnock(ax,ay,az,ayaw,bx,by,bz){
+    // Returns the knockback velocity for a victim at (bx,by,bz) hit by an
+    // attacker at (ax,ay,az) facing ayaw — or null if the swing misses.
+    // The launch (vy) is the jumping effect: victims fly up and back.
+    if(Math.abs(by-ay)>2.3) return null;
+    var dx=bx-ax, dz=bz-az, dist=Math.hypot(dx,dz);
+    if(dist>SWORD_RANGE) return null;
+    var fx=Math.sin(ayaw), fz=Math.cos(ayaw);
+    var ux, uz;
+    if(dist<0.9){ ux=fx; uz=fz; } // point blank: knock them the way you face
+    else {
+      ux=dx/dist; uz=dz/dist;
+      if(ux*fx+uz*fz<0.15) return null; // swing only hits in front of you
+    }
+    return {vx:ux*SWORD_KNOCK, vy:SWORD_LAUNCH, vz:uz*SWORD_KNOCK};
+  }
+  // __SWORD_END__
+  // __DOOR_PROMPT_START__
+  function doorPromptText(dist, open, inside, collected, isTouch){
+    // On-screen instruction shown near a mansion door; '' = hide it.
+    if(dist>4.4) return '';
+    var key=isTouch?'Press D or tap DOOR':'Press D';
+    if(!open) return '🚪 '+key+' to open the door';
+    if(inside && !collected) return '🏆 Walk to the trophy!  ('+key+' to close the door)';
+    return '🚪 '+key+' to close the door';
+  }
+  // __DOOR_PROMPT_END__
+  // __TROPHY_START__
+  function trophyInReach(px,py,pz,m){
+    // Generous pickup: anywhere near the trophy inside the door grabs it.
+    return Math.abs(py-m.baseY)<2.6 && Math.hypot(px-m.trophyX, pz-m.trophyZ)<2.3;
+  }
+  // __TROPHY_END__
   var camPos=new THREE.Vector3(0,5,9);
   var keys={};
   var touch={up:false,down:false,left:false,right:false};
@@ -882,7 +975,7 @@
     mark.className='houseMark';
     mark.style.bottom=(hp.houseHeightM/(towerTopY*1.4)*100)+'%';
     var markLabel=document.createElement('span');
-    markLabel.textContent='🏰 '+hp.houseHeightM+' m';
+    markLabel.textContent=(hp.houseHeightM%1000===0)?('🏰 '+hp.houseHeightM+' m'):'';
     mark.appendChild(markLabel);
     heightBarWrap.appendChild(mark);
   });
@@ -890,10 +983,16 @@
   function showToast(msg){ toast.textContent=msg; toast.classList.add('show'); if(toastTimer) clearTimeout(toastTimer); toastTimer=setTimeout(function(){toast.classList.remove('show')},2000); }
 
   function resetGame(){
-    buildTower();
+    // The tower (100 mansions) is built once; a new run just resets the
+    // doors and trophies, so restarting is instant.
+    if(!towerBuilt){ buildTower(); towerBuilt=true; }
+    else mansions.forEach(function(m){
+      m.open=false; m.collected=false; m.trophy.visible=true; m.doorPivot.rotation.y=0;
+      if(m.doorSolid.baseW!==undefined){ m.doorSolid.w=m.doorSolid.baseW; m.doorSolid.d=m.doorSolid.baseD; m.doorSolid.topY=m.baseY+2.3; }
+    });
     timeSec=0; // camera/animation only — moving platforms run on the shared clock, never reset
     housesReached={}; highestHouseM=0;
-    mansions.forEach(function(m){ m.doorSolid.baseW=m.doorSolid.w; m.doorSolid.baseD=m.doorSolid.d; });
+    mansions.forEach(function(m){ if(m.doorSolid.baseW===undefined){ m.doorSolid.baseW=m.doorSolid.w; m.doorSolid.baseD=m.doorSolid.d; } });
     pos.set(0,0.28,0); vel.set(0,0,0); yaw=Math.PI; targetYaw=Math.PI;
     grounded=true; coyote=0; groundPlat=platforms[0]||null; heightM=0; walkCycle=0; walkBlend=0;
     lives=START_LIVES; respawnPlat=platforms[0]||null; protectTimer=0; showLives();
@@ -978,24 +1077,63 @@
   document.getElementById('startBtn').addEventListener('click', startGame);
 
   // --- Mansion doors: D key or the DOOR button toggles the nearest door ---
-  function toggleNearestDoor(){
-    if(state!=='playing') return;
-    var best=null, bestD=3.6;
+  function nearestMansion(maxD){
+    var best=null, bestD=maxD;
     for(var i=0;i<mansions.length;i++){
       var m=mansions[i];
       if(Math.abs(pos.y-m.baseY)>3) continue;
       var d=Math.hypot(pos.x-m.doorX, pos.z-m.doorZ);
       if(d<bestD){ bestD=d; best=m; }
     }
+    return best?{m:best,d:bestD}:null;
+  }
+  var doorPromptEl=document.getElementById('doorPrompt');
+  var isTouchDevice=!!(window.matchMedia && window.matchMedia('(pointer:coarse)').matches) || ('ontouchstart' in window);
+  function updateDoorPrompt(){
+    if(state!=='playing'){ doorPromptEl.classList.remove('show'); return; }
+    var near=nearestMansion(4.4);
+    if(!near){ doorPromptEl.classList.remove('show'); return; }
+    var m=near.m;
+    var inside=((pos.x-m.doorX)*-m.fX+(pos.z-m.doorZ)*-m.fZ)>0.3;
+    var text=doorPromptText(near.d, m.open, inside, m.collected, isTouchDevice);
+    if(!text){ doorPromptEl.classList.remove('show'); return; }
+    if(doorPromptEl.textContent!==text) doorPromptEl.textContent=text;
+    doorPromptEl.classList.add('show');
+  }
+  function toggleNearestDoor(){
+    if(state!=='playing') return;
+    var near=nearestMansion(3.6);
+    var best=near?near.m:null;
     if(!best){ showToast('Go to the mansion door, then press D'); return; }
     best.open=!best.open;
     if(best.open){ best.doorSolid.w=0; best.doorSolid.d=0; best.doorSolid.topY=best.baseY-10; }
     else { best.doorSolid.w=best.doorSolid.baseW; best.doorSolid.d=best.doorSolid.baseD; best.doorSolid.topY=best.baseY+2.3; }
-    showToast(best.open?'🚪 Door open — find the trophy!':'🚪 Door closed');
+    showToast(best.open?'🚪 Door open — the trophy is right inside!':'🚪 Door closed');
     beep(best.open?440:330,0.12,'triangle',0.09);
   }
   // Remember each door solid's closed size (world axes may be swapped)
   mansions.forEach(function(m){ m.doorSolid.baseW=m.doorSolid.w; m.doorSolid.baseD=m.doorSolid.d; });
+
+  // --- Sword: click the mouse (or tap SWING) to knock players flying ---
+  function applyKnock(vx,vy,vz,byName){
+    if(state!=='playing') return;
+    vel.x=vx; vel.y=vy; vel.z=vz; // knocked back + launched up (jumping effect)
+    grounded=false; coyote=0; groundPlat=null;
+    showToast('⚔️ '+(byName||'Someone')+' knocked you flying!');
+    beep(220,0.2,'sawtooth',0.08);
+  }
+  function trySwing(){
+    if(state!=='playing') return;
+    var now=performance.now();
+    if(now-lastSwingAt<SWORD_COOLDOWN_MS) return; // no spam swinging
+    lastSwingAt=now; swingT=0.28; ensureAudio(); sSwing();
+    if(mp.mode==='host'){
+      for(var cid in mp.conns){ try{ mp.conns[cid].send({t:'swingFx', slot:0}); }catch(e){} }
+      mpHostSwing('host', pos.x, pos.y, pos.z, yaw, playerName);
+    } else if(mp.mode==='joined' && mp.hostConn && mp.hostConn.open){
+      try{ mp.hostConn.send({t:'swing'}); }catch(e){} // host validates the hit
+    }
+  }
 
   // --- Input: keyboard ---
   window.addEventListener('keydown',function(e){
@@ -1012,7 +1150,7 @@
   });
   window.addEventListener('keyup',function(e){ keys[e.code]=false; });
 
-  // --- No mouse look: the mouse never moves the camera or the player. ---
+  // --- No mouse look: the mouse never moves the camera (click = sword). ---
   // The camera is fixed behind the player and turns only when the player
   // turns with ← → (or the D-pad side buttons).
 
@@ -1134,6 +1272,35 @@
     if(performance.now()-lastDoorPressAt<400) return;
     ensureAudio(); toggleNearestDoor();
   });
+  // SWING button — independent press, like DOOR/JUMP, so it never cancels
+  // a held D-pad walk/turn.
+  var swingBtn=document.getElementById('swingTouch');
+  var lastSwingPressAt=0;
+  function pressSwing(){
+    lastSwingPressAt=performance.now();
+    swingBtn.classList.add('held');
+    ensureAudio(); trySwing();
+  }
+  function releaseSwing(){ swingBtn.classList.remove('held'); }
+  if(hasPointerEvents){
+    swingBtn.addEventListener('pointerdown',function(e){
+      e.preventDefault();
+      try{ swingBtn.setPointerCapture(e.pointerId); }catch(err){}
+      pressSwing();
+    });
+    swingBtn.addEventListener('pointerup',function(e){ e.preventDefault(); releaseSwing(); });
+    swingBtn.addEventListener('pointercancel',releaseSwing);
+    swingBtn.addEventListener('lostpointercapture',releaseSwing);
+  } else {
+    swingBtn.addEventListener('touchstart',function(e){ e.preventDefault(); pressSwing(); },{passive:false});
+    swingBtn.addEventListener('touchend',function(e){ e.preventDefault(); releaseSwing(); },{passive:false});
+    swingBtn.addEventListener('touchcancel',releaseSwing);
+  }
+  swingBtn.addEventListener('contextmenu',function(e){ e.preventDefault(); });
+  swingBtn.addEventListener('click',function(){
+    if(performance.now()-lastSwingPressAt<400) return;
+    ensureAudio(); trySwing();
+  });
   // Click fallback (mouse / keyboard activation of the button). Deduped against
   // the pointerdown/touchstart press above, which the browser follows with a
   // synthetic click — without this guard one tap would jump twice.
@@ -1146,8 +1313,12 @@
   // that would cancel both pointers mid-jump.
   document.getElementById('touchControls').addEventListener('touchmove',function(e){ e.preventDefault(); },{passive:false});
 
-  // Clicking the canvas only wakes the audio — the mouse has no camera role.
-  renderer.domElement.addEventListener('pointerdown',function(){ ensureAudio(); });
+  // Clicking the mouse swings your sword. The mouse still has no camera
+  // role — the camera turns only when you turn with ← →.
+  renderer.domElement.addEventListener('pointerdown',function(e){
+    ensureAudio();
+    if(e.pointerType==='mouse' && state==='playing') trySwing();
+  });
 
   // Minecraft-style controls: Up/Down walk where you face, Left/Right turn you.
   // turn: +1 = turn left, -1 = turn right. forward: +1 = walk forward, -1 = walk back.
@@ -1171,6 +1342,15 @@
 
   // --- Physics & update — solid AABB collision: you cannot pass through any platform ---
   var GRAV=-26, SPEED=8.6, TURN_SPEED=2.9;
+  function nearSolids(){
+    // Solids are sorted by topY; with 100 mansions there are thousands,
+    // but only the ones near your height can collide with you.
+    var lo=pos.y-10, hi=pos.y+9, a=0, b=solids.length;
+    while(a<b){ var mid=(a+b)>>1; if(solids[mid].topY<lo) a=mid+1; else b=mid; }
+    var out=[];
+    for(var i=a;i<solids.length && solids[i].topY<=hi;i++) out.push(solids[i]);
+    return out;
+  }
   function platBox(p){
     var cx=p.mesh.position.x, cz=p.mesh.position.z;
     var thick=p.thick||0.55;
@@ -1185,8 +1365,9 @@
   }
   // Push the player out of any platform along X (called right after moving in X)
   function resolveHorizontalX(){
-    for(var i=0;i<solids.length;i++){
-      var b=platBox(solids[i]);
+    var near=nearSolids();
+    for(var i=0;i<near.length;i++){
+      var b=platBox(near[i]);
       if(!overlapsXZ(b, pos.x, pos.z, PLAYER_R)) continue;
       if(!overlapsY(b, pos.y)) continue;
       // overlapping solid — push out on the nearer side
@@ -1197,8 +1378,9 @@
     }
   }
   function resolveHorizontalZ(){
-    for(var i=0;i<solids.length;i++){
-      var b=platBox(solids[i]);
+    var near=nearSolids();
+    for(var i=0;i<near.length;i++){
+      var b=platBox(near[i]);
       if(!overlapsXZ(b, pos.x, pos.z, PLAYER_R)) continue;
       if(!overlapsY(b, pos.y)) continue;
       if(vel.z>0 || (pos.z < b.cz)) { if(pos.z < b.cz) pos.z=b.minZ-PLAYER_R-0.001; else pos.z=b.maxZ+PLAYER_R+0.001; }
@@ -1211,8 +1393,9 @@
   function resolveVertical(prevFeetY){
     var landed=null;
     var prevHeadY=prevFeetY+PLAYER_H;
-    for(var i=0;i<solids.length;i++){
-      var p=solids[i]; var b=platBox(p);
+    var near=nearSolids();
+    for(var i=0;i<near.length;i++){
+      var p=near[i]; var b=platBox(p);
       if(!overlapsXZ(b, pos.x, pos.z, PLAYER_R)) continue;
       var top=b.maxY, bottom=b.minY;
       if(vel.y<=0){
@@ -1239,8 +1422,9 @@
   function findStandingPlatform(){
     // Is there a platform top exactly under our feet?
     var best=null;
-    for(var i=0;i<solids.length;i++){
-      var p=solids[i]; var b=platBox(p);
+    var near=nearSolids();
+    for(var i=0;i<near.length;i++){
+      var p=near[i]; var b=platBox(p);
       if(!overlapsXZ(b, pos.x, pos.z, PLAYER_R+0.02)) continue;
       if(Math.abs(pos.y-b.maxY)<0.06){ if(!best || b.maxY>best.topY) best=p; }
     }
@@ -1248,6 +1432,7 @@
   }
 
   var lastNow=performance.now();
+  var visTimer=0;
   var fwdVec=new THREE.Vector3();
   var camRay=new THREE.Raycaster();
 
@@ -1268,10 +1453,26 @@
       }
       var platNow=platTimeSec(), platPrev=prevPlatTimeSec; prevPlatTimeSec=platNow;
 
-      // moving platforms
+      // Only nearby platforms/mansions render (100 mansions up to
+      // 10,000 m would otherwise be thousands of meshes every frame).
+      visTimer-=dt;
+      if(visTimer<=0){
+        visTimer=0.2;
+        for(var vi=0;vi<platforms.length;vi++){
+          var vp=platforms[vi];
+          vp.mesh.visible=Math.abs(vp.topY-pos.y)<58;
+        }
+        for(var vm=0;vm<mansions.length;vm++){
+          var vman=mansions[vm], vshow=Math.abs(vman.baseY-pos.y)<62;
+          if(vman.group) vman.group.visible=vshow;
+          if(vman.extras) vman.extras.visible=vshow;
+        }
+      }
+      updateDoorPrompt();
+      // moving platforms (nearby ones only need their slide updated)
       for(var i=0;i<platforms.length;i++){
         var p=platforms[i];
-        if(p.moving){
+        if(p.moving && Math.abs(p.topY-pos.y)<70){
           // Slides along X or Z — whichever axis kept its path clear of
           // every other platform when the tower was built
           if(p.axis==='z') p.mesh.position.z=p.baseZ+platSlideAt(p,platNow);
@@ -1281,6 +1482,7 @@
       // mansion doors swing, trophies spin
       for(var mi=0;mi<mansions.length;mi++){
         var mn=mansions[mi];
+        if(Math.abs(mn.baseY-pos.y)>70) continue;
         var targetRot=mn.open?-1.85:0;
         mn.doorPivot.rotation.y+=(targetRot-mn.doorPivot.rotation.y)*Math.min(1,dt*7);
         if(!mn.collected) mn.trophy.rotation.y+=dt*1.8;
@@ -1356,9 +1558,9 @@
         for(var ti=0;ti<mansions.length;ti++){
           var tm=mansions[ti];
           if(tm.collected) continue;
-          if(Math.abs(pos.y-tm.baseY)<2.2 && Math.hypot(pos.x-tm.trophyX, pos.z-tm.trophyZ)<1.35){
+          if(trophyInReach(pos.x,pos.y,pos.z,tm)){
             tm.collected=true; tm.trophy.visible=false;
-            showToast('🏆 You found the trophy in the '+tm.heightM+' m mansion!');
+            showToast('🏆 You got the trophy in the '+tm.heightM+' m mansion!');
             sChime(); setTimeout(sChime,140); setTimeout(sChime,280);
           }
         }
@@ -1385,8 +1587,9 @@
       player.rotation.y=yaw;
       // Blob shadow on the highest surface under the climber's feet
       var blobTop=null;
-      for(var bi=0;bi<solids.length;bi++){
-        var bb=platBox(solids[bi]);
+      var blobNear=nearSolids();
+      for(var bi=0;bi<blobNear.length;bi++){
+        var bb=platBox(blobNear[bi]);
         if(pos.x<bb.minX||pos.x>bb.maxX||pos.z<bb.minZ||pos.z>bb.maxZ) continue;
         if(bb.maxY<=pos.y+0.05 && (blobTop===null||bb.maxY>blobTop)) blobTop=bb.maxY;
       }
@@ -1441,6 +1644,13 @@
           armL.rotation.x=breathe; armR.rotation.x=-breathe;
         }
       }
+      if(swingT>0){
+        // Sword swing: big overhead chop with the right arm
+        swingT=Math.max(0,swingT-dt);
+        var swingCurve=Math.sin((1-swingT/0.28)*Math.PI);
+        armR.rotation.x+=-2.3*swingCurve;
+        armR.rotation.z=-0.9*swingCurve;
+      } else armR.rotation.z=0;
       if(player.userData.jumpT>0){ player.userData.jumpT-=dt; var sq=1+Math.sin((player.userData.jumpT/0.18)*Math.PI)*0.08; player.scale.set(2-sq>0?1/Math.sqrt(sq):1, sq, 1/Math.sqrt(sq)); }
       else player.scale.set(1,1,1);
 
@@ -1589,6 +1799,7 @@
       hand.position.y=-0.52; pivot.add(hand); grp.add(pivot); return pivot;
     }
     var rArmL=makeRemoteArm(-0.48), rArmR=makeRemoteArm(0.48);
+    rArmR.add(makeSword()); // same sword as the local player
     var rHead=new THREE.Mesh(new THREE.SphereGeometry(0.30,20,16),
       new THREE.MeshStandardMaterial({color:0xe8b088, roughness:STYLE_ROUGHNESS, metalness:0}));
     rHead.position.y=1.42; rHead.castShadow=true; grp.add(rHead);
@@ -1610,7 +1821,7 @@
   function mpEnsureRemote(id,name){
     if(!mp.remotes[id]){
       mp.remotes[id]={mesh:mpMakeRemote(name), sx:0,sy:0.28,sz:0,vx:0,vy:0,vz:0,
-        tyaw:Math.PI,seen:0,seq:-1,phase:0,blend:0,grounded:true,playing:false,bob:0,baseY:0.28};
+        tyaw:Math.PI,seen:0,seq:-1,phase:0,blend:0,grounded:true,playing:false,bob:0,baseY:0.28,swingT:0};
       mp.remotes[id].mesh.position.set(0,0.28,0);
     }
     return mp.remotes[id];
@@ -1632,9 +1843,9 @@
     var r=mpEnsureRemote(id,name||'Climber'), seq=+a[2]||0;
     if(r.seq>=0 && seq<=r.seq && r.seq-seq<500000000) return false; // stale / reordered
     r.seq=seq;
-    r.sx=mpClamp(a[3],-45,45); r.sy=mpClamp(a[4],-10,500); r.sz=mpClamp(a[5],-45,45);
+    r.sx=mpClamp(a[3],-45,45); r.sy=mpClamp(a[4],-10,7300); r.sz=mpClamp(a[5],-45,45);
     r.tyaw=+a[6]||0;
-    r.vx=mpClamp(a[7],-20,20); r.vy=mpClamp(a[8],-30,30); r.vz=mpClamp(a[9],-20,20);
+    r.vx=mpClamp(a[7],-20,20); r.vy=mpClamp(a[8],-40,30); r.vz=mpClamp(a[9],-20,20);
     r.playing=!!((+a[10]||0)&1); r.grounded=!!((+a[10]||0)&2);
     var np=+a[11]||0; if(!(r.phase>np&&r.phase-np<0.6)) r.phase=np; r.blend=mpClamp(a[12],0,1);
     r.seen=performance.now(); r.mesh.visible=r.playing;
@@ -1679,6 +1890,27 @@
     showToast('🚫 Denied '+pend.name);
     mpRenderPanel();
   }
+  function mpHostSwing(attackerId, ax, ay, az, ayaw, attackerName){
+    // Host-authoritative sword hits: range + facing checked here, only
+    // approved players can be hit, victims get knocked back and launched.
+    var hits=0;
+    if(attackerId!=='host' && state==='playing'){
+      var kh=swordKnock(ax,ay,az,ayaw,pos.x,pos.y,pos.z);
+      if(kh){ applyKnock(kh.vx,kh.vy,kh.vz,attackerName); hits++; }
+    }
+    for(var vid in mp.players){
+      if(vid===attackerId) continue;
+      var r=mp.remotes[vid];
+      if(!r || !r.playing || performance.now()-r.seen>2000) continue;
+      var kv=swordKnock(ax,ay,az,ayaw,r.sx,r.sy,r.sz);
+      if(kv){
+        hits++;
+        try{ mp.conns[vid].send({t:'knock', vx:kv.vx, vy:kv.vy, vz:kv.vz, by:attackerName}); }catch(e){}
+        showToast('⚔️ '+attackerName+' knocked '+mp.players[vid].name+' flying!');
+      }
+    }
+    return hits;
+  }
   function mpHostHandleData(conn,data){
     var id=conn.peer;
     if(Array.isArray(data)){
@@ -1699,6 +1931,14 @@
       showToast('👋 '+name+' wants to join — approve or deny');
       beep(660,0.12,'triangle',0.09);
       mpRenderPanel();
+    } else if(data.t==='swing' && mp.players[id]){
+      // Approved player's sword swing: cooldown + hit check on the host.
+      var nowMs=performance.now();
+      if(nowMs-(mp.players[id].lastSwingAt||0)<SWORD_COOLDOWN_MS) return;
+      mp.players[id].lastSwingAt=nowMs;
+      for(var cid2 in mp.conns) if(cid2!==id){ try{ mp.conns[cid2].send({t:'swingFx', slot:mp.players[id].slot}); }catch(e){} }
+      var ar=mp.remotes[id];
+      if(ar){ ar.swingT=0.28; mpHostSwing(id, ar.sx, ar.sy, ar.sz, ar.tyaw, mp.players[id].name); }
     } else if(data.t==='clock' && mp.players[id]){
       // Timestamp exchange so the joiner's moving platforms match ours.
       try{ conn.send({t:'clockReply', c0:+data.c0||0, hostNow:Date.now()}); }catch(e){}
@@ -1832,6 +2072,11 @@
           showToast('✅ Host approved you — start climbing!');
           beep(880,0.12,'triangle',0.09);
           mpRenderPanel();
+        } else if(data.t==='swingFx' && mp.mode==='joined'){
+          var sfx=mpSlotPlayer(+data.slot||0);
+          if(sfx && mp.remotes[sfx.id]) mp.remotes[sfx.id].swingT=0.28;
+        } else if(data.t==='knock' && mp.mode==='joined'){
+          applyKnock(mpClamp(data.vx,-20,20), mpClamp(data.vy,0,25), mpClamp(data.vz,-20,20), mpCleanName(data.by)||'Someone');
         } else if(data.t==='clockReply' && mp.mode==='joined'){
           var c1=Date.now(), rtt=c1-(+data.c0||c1);
           if(rtt>=0 && rtt<2000 && rtt<=mp.clockBestRtt){
@@ -1918,6 +2163,12 @@
       u.armL.rotation.x*=idleK;u.armR.rotation.x*=idleK;
       r.mesh.rotation.z*=idleK;
     }
+    if(r.swingT>0){
+      r.swingT=Math.max(0,r.swingT-dt);
+      var rCurve=Math.sin((1-r.swingT/0.28)*Math.PI);
+      u.armR.rotation.x+=-2.3*rCurve;
+      u.armR.rotation.z=-0.9*rCurve;
+    } else u.armR.rotation.z=0;
   }
   window.__mpTick=function(dt){
     var now=performance.now();
@@ -1973,7 +2224,11 @@
   window.__mpTest={mp:mp, approve:mpApprove, deny:mpDeny, hostData:mpHostHandleData,
                    makeCode:mpMakeCode, peerIdFor:mpPeerIdFor, cleanName:mpCleanName,
                    applyPacket:mpApplyPacket, myPacket:mpMyPacket, sendEvery:MP_SEND_EVERY,
-                   makeRemote:mpMakeRemote, animateRemote:mpAnimateRemote, clockPing:mpClockPing};
+                   makeRemote:mpMakeRemote, animateRemote:mpAnimateRemote, clockPing:mpClockPing,
+                   trySwing:trySwing, hostSwing:mpHostSwing, swordKnock:swordKnock,
+                   doorPromptText:doorPromptText, trophyInReach:trophyInReach};
+  window.__gameTest={mansions:mansions, platforms:platforms, housePlats:housePlats,
+                     getState:function(){ return state; }};
 
   resize();
   // initial camera

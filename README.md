@@ -1,12 +1,16 @@
-# Sky Climb
+# Sky Climb 🎮
 
 A 3D platform-climbing game. Open `index.html` or visit the Vercel deployment.
 
 Climb the same tower every run: green platforms are steady, orange ones move,
-small pink ones are tricky. Every 100 m there's a two-story mansion — press
-**D** (or tap **DOOR**) at the door to open it and find the gold trophy inside.
+small pink ones are tricky. There are **100 mansions** — one every 100 m, all
+the way up to **10,000 m**, each with its own sign. Near a mansion door,
+on-screen words tell you to press **D** (or tap **DOOR**) to open it, and the
+gold trophy is right inside the door, easy to grab.
 You have 3 lives (hearts): a bad fall costs one and respawns you on the
 highest platform you reached; lose all 3 and the climb is over.
+Everyone carries a **sword**: click your mouse (or tap **SWING**) to swing it
+and knock other players back and up into the air.
 Your player name is saved on your device, and you need one to play.
 The instructions card scrolls on small screens.
 
@@ -19,11 +23,13 @@ signaling; no backend or database):
 2. Friend: enter their player name and the code, tap **Ask to join**.
 3. Host taps **Approve** or **Deny**. Only approved players join and see
    each other's climbers on the same tower. Everyone looks the same
-   (orange jacket, teal cap) with the same walking animation. Positions
-   sync 60 times a second on a low-latency channel with prediction, so
-   other climbers move smoothly. Moving (orange) platforms run on a
-   shared clock synced to the host, so they are in the same place for
-   every player at the same moment.
+   (orange jacket, teal cap, same sword) with the same walking animation.
+   Positions sync 60 times a second on a low-latency channel with
+   prediction, so other climbers move smoothly. Moving (orange) platforms
+   run on a shared clock synced to the host, so they are in the same place
+   for every player at the same moment. Sword hits are checked by the host
+   (range, facing, cooldown), so only approved players can knock each
+   other flying.
 
 Online accounts and the leaderboard live in the Muse version of Sky Climb.
 
