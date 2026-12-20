@@ -859,9 +859,11 @@
   // __LIVES_START__
   var START_LIVES=3;
   function livesAfterFall(lives){ return Math.max(0, lives-1); }
-  // A fall costs a life only if respawn protection has expired AND this
-  // fall episode hasn't already cost one (one heart per fall, never two).
-  function fallCostsLife(protectTimer, fallCounted){ return !(protectTimer>0 || fallCounted); }
+  // Every distinct fall costs exactly one life — even falling again right
+  // after respawning. The latch only stops the SAME fall double-triggering
+  // (ground + void paths); it clears when the player leaves the ground
+  // again after respawning, so the next fall counts too.
+  function fallCostsLife(protectTimer, fallCounted){ return !fallCounted; }
   function heartsFor(lives){
     var h='';
     for(var i=0;i<START_LIVES;i++) h += (i<lives ? '❤️' : '🖤');
@@ -1053,16 +1055,16 @@
       groundPlat=plat;
     }
     vel.set(0,0,0); grounded=true; coyote=0.12;
-    // Protection after a life-losing fall. A protected fall respawns
-    // WITHOUT refreshing it, so repeated falls can't stay free forever.
-    if(grantProtection!==false) protectTimer=2.5;
+    // Brief blink after respawning (visual only — it does NOT make the
+    // next fall free; every distinct fall costs a life).
+    if(grantProtection!==false) protectTimer=1;
     safeGroundTime=0;
     player.visible=true;
   }
   function loseLife(){
     if(state!=='playing') return;
-    // Protected, or this same fall already cost a life (both fall paths
-    // firing, or falling again before standing safely): respawn free.
+    // Same fall already cost a life (both fall paths firing): don't
+    // double-count it. Any new fall after respawning costs another life.
     if(!fallCostsLife(protectTimer, fallCounted)){ respawnAtSafe(false); return; }
     fallCounted=true; // latch: exactly one heart for this fall
     lives=livesAfterFall(lives);
@@ -1537,14 +1539,18 @@
         if(!mn.collected) mn.trophy.rotation.y+=dt*1.8;
       }
       if(state==='playing'){
-        // Respawn protection only counts down while standing safely on
-        // the ground — never mid-fall — so falling again right after a
-        // respawn can't land after protection expires and cost a 2nd heart.
         if(grounded){
           safeGroundTime+=dt;
-          if(safeGroundTime>=0.75) fallCounted=false; // safely landed: next fall can cost a life
+          if(safeGroundTime>=0.75) fallCounted=false;
           if(protectTimer>0) protectTimer-=dt;
-        } else safeGroundTime=0;
+        } else {
+          safeGroundTime=0;
+          // Left the ground again after respawning: this is a new fall,
+          // so it will cost a life when it lands. (The latch only blocks
+          // the same fall triggering twice at impact.)
+          fallCounted=false;
+          if(protectTimer>0) protectTimer-=dt;
+        }
         if(protectTimer>0){
           player.visible = Math.floor(timeSec*8)%2===0; // blink while protected
         } else player.visible=true;
