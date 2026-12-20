@@ -111,12 +111,12 @@
         <div><b>Goal</b><br/>Land on the next platform above you and reach the mansions every 100 m — 100, 200, 300, then 400. Press <kbd>D</kbd> or tap DOOR at a mansion door to open and close it, and find the trophy inside. The tower never changes — every platform is in the same place every game. The higher you climb, the smaller and farther apart the platforms get — same distance for a stretch, then a bigger jump. No platform sits on top of another, so every jump moves sideways as well as up. Green platforms are steady, orange ones move side to side, and the small pink ones are tricky.</div>
       </div>
       <div class="nameRow">
-        <label for="playerNameInput">Player name</label>
+        <label for="playerNameInput">Player name (required)</label>
         <input id="playerNameInput" type="text" maxlength="16" autocomplete="nickname" placeholder="Your name"/>
         <button id="saveNameBtn" type="button">Save</button>
       </div>
       <button id="startBtn">▶ &nbsp;START CLIMBING</button>
-      <div class="tiny">Walk with ↑, turn with ← → only, jump with Space, press D at a mansion door. Your player name is saved on this device.</div>
+      <div class="tiny">You need a player name to play. Walk with ↑, turn with ← → only, jump with Space, press D at a mansion door. Your player name is saved on this device.</div>
     </div>
   </div>
 
@@ -832,7 +832,20 @@
     starVal.textContent='★ 0'; heightVal.textContent='0 m'; heightBar.style.height='0%';
   }
 
+  function requirePlayerName(){
+    // A typed-but-unsaved name counts: save it. No name at all = no play.
+    var inputs=[document.getElementById('playerNameInput'),document.getElementById('playerNameInput2')];
+    for(var i=0;i<inputs.length;i++){
+      if(inputs[i] && inputs[i].value.trim()){ savePlayerName(inputs[i].value); inputs[i].value=playerName; }
+    }
+    if(playerName) return true;
+    showToast('Enter a player name first!');
+    var input=inputs[0]||inputs[1];
+    if(input){ input.focus(); input.style.outline='2px solid #fb7185'; setTimeout(function(){ input.style.outline=''; },1600); }
+    return false;
+  }
   function startGame(){
+    if(!requirePlayerName()) return;
     ensureAudio();
     resetGame();
     state='playing';
@@ -848,7 +861,7 @@
       '<h1 style="margin-top:6px;">'+(reason==='win'?'Top of<br/><em>the tower!</em>':'So close.<br/><em>Climb again?</em>')+'</h1>'+
       '<p>You reached <b style="color:#fff;">'+Math.round(heightM)+' m</b> and collected <b style="color:#fff;">★ '+starCount+'</b>. '+(reason==='win'?'You reached the platform at the very top. Amazing climbing!':(highestHouseM?'You made it to the mansion at '+highestHouseM+' m! ':'')+'The next platform is waiting — watch the moving ones, they slide side to side.')+'</p>'+
       '<div class="controlsGrid"><div><b>Walk / Turn</b><br/><kbd>↑</kbd><kbd>↓</kbd> walk &nbsp;<kbd>←</kbd><kbd>→</kbd> turn<br/>Turn only with arrow keys</div><div><b>Restart</b><br/>Press <kbd>SPACE</kbd> to play again<br/><span style="opacity:.85">Space jumps while you play, and restarts here.</span></div><div><b>Camera</b><br/>Fixed behind you in third-person — it turns only when you turn with <kbd>←</kbd><kbd>→</kbd></div><div><b>Best height</b><br/>'+Math.round(bestM)+' m</div></div>'+
-      '<div class="nameRow"><label for="playerNameInput2">Player name</label><input id="playerNameInput2" type="text" maxlength="16" autocomplete="nickname" placeholder="Your name"/><button id="saveNameBtn2" type="button">Save</button></div>'+
+      '<div class="nameRow"><label for="playerNameInput2">Player name (required)</label><input id="playerNameInput2" type="text" maxlength="16" autocomplete="nickname" placeholder="Your name"/><button id="saveNameBtn2" type="button">Save</button></div>'+
       '<button id="restartBtn">↻ &nbsp;PLAY AGAIN</button>'+
       '<div class="tiny">Press <b>SPACE</b> to restart &nbsp;•&nbsp; Your best height this session: '+Math.round(bestM)+' m</div>';
     overlay.classList.remove('hidden');
