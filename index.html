@@ -45,6 +45,13 @@
   .dpad button, .actionBtns button{touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none}
   .dpad button.held, .actionBtns button.held{background:var(--accent); color:#111}
   #jumpTouch.held{filter:brightness(1.1); transform:scale(.95)}
+  #doorTouch{width:84px; min-height:52px; border-radius:14px !important; font-size:14px !important; letter-spacing:.04em}
+  #doorTouch.held{background:var(--accent); color:#111}
+  .nameRow{display:flex; gap:8px; align-items:center; margin:0 0 12px}
+  .nameRow label{font-size:13px; font-weight:800; white-space:nowrap}
+  .nameRow input{flex:1; min-width:0; border:1px solid rgba(255,255,255,.25); background:rgba(255,255,255,.08); color:#fff; border-radius:10px; padding:11px 12px; font-size:15px; font-weight:700}
+  .nameRow button{border:0; border-radius:10px; padding:11px 14px; font-size:14px; font-weight:900; cursor:pointer; background:var(--accent2); color:#04150a; min-height:44px}
+  #playerNameVal{display:inline-block; max-width:110px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; vertical-align:bottom}
   .dpad .empty{visibility:hidden}
   .actionBtns{display:flex; flex-direction:column; gap:10px; align-items:flex-end; pointer-events:auto}
   #jumpTouch{width:84px; height:84px; border-radius:50% !important; background:var(--accent) !important; color:#201400 !important; font-size:14px !important; letter-spacing:.04em; border:3px solid rgba(255,255,255,.85) !important; box-shadow:0 8px 24px rgba(0,0,0,.35)}
@@ -83,6 +90,7 @@
         <div><small>Height</small><b id="heightVal">0 m</b></div>
         <div><small>Stars</small><b id="starVal">★ 0</b></div>
         <div><small>Best</small><b id="bestVal">0 m</b></div>
+        <div><small>Player</small><b id="playerNameVal">—</b></div>
       </div>
     </div>
   </div>
@@ -95,15 +103,20 @@
     <div id="overlayCard">
       <div style="font-size:12px; letter-spacing:.14em; font-weight:800; color:var(--accent2);">HOW HIGH CAN YOU GO?</div>
       <h1>Jump up.<br/><em>Don't look down.</em></h1>
-      <p>You're the little climber in the orange jacket and teal cap. Hop from platform to platform, grab the gold stars, and climb as high as you can. There's a house waiting for you at <b style="color:#fff;">100 meters</b>, and the same house again every 100 meters after that — 200, 300 and 400 — each with its own sign. The tower is exactly the same every time you play, so you can learn every jump. One missed jump and you fall — then try to beat your best height.</p>
+      <p>You're the little climber in the orange jacket and teal cap. Hop from platform to platform, grab the gold stars, and climb as high as you can. There's a two-story mansion waiting for you at <b style="color:#fff;">100 meters</b>, and the same mansion again every 100 meters after that — 200, 300 and 400 — each with its own sign. Press <b style="color:#fff;">D</b> (or tap DOOR) at the mansion door to open it and find the gold trophy inside. The tower is exactly the same every time you play, so you can learn every jump. One missed jump and you fall — then try to beat your best height.</p>
       <div class="controlsGrid">
         <div><b>Walk &amp; Turn</b><br/><kbd>↑</kbd> forward &nbsp;<kbd>↓</kbd> back<br/><kbd>←</kbd> <kbd>→</kbd> turn left / right<br/><span style="opacity:.85">You walk where you face. Turn only with <kbd>←</kbd> <kbd>→</kbd>. On phone: use the D-pad — the side buttons turn you.</span></div>
         <div><b>Jump</b><br/><kbd>SPACE</kbd> to jump<br/><span style="opacity:.85">Hold <kbd>↑</kbd> to leap forward — turn with <kbd>←</kbd> <kbd>→</kbd> even in the air. On phone: hold a D-pad button with one finger and tap JUMP with another — they work at the same time. After you fall, press <kbd>SPACE</kbd> to restart.</span></div>
         <div><b>Camera</b><br/><span style="opacity:.85">The camera stays fixed behind your climber in third-person view. It turns only when you turn with <kbd>←</kbd> <kbd>→</kbd> — the mouse does nothing.</span></div>
-        <div><b>Goal</b><br/>Land on the next platform above you and reach the houses every 100 m — 100, 200, 300, then 400. The tower never changes — every platform is in the same place every game. The higher you climb, the smaller and farther apart the platforms get — same distance for a stretch, then a bigger jump. No platform sits on top of another, so every jump moves sideways as well as up. Green platforms are steady, orange ones move side to side, and the small pink ones are tricky.</div>
+        <div><b>Goal</b><br/>Land on the next platform above you and reach the mansions every 100 m — 100, 200, 300, then 400. Press <kbd>D</kbd> or tap DOOR at a mansion door to open and close it, and find the trophy inside. The tower never changes — every platform is in the same place every game. The higher you climb, the smaller and farther apart the platforms get — same distance for a stretch, then a bigger jump. No platform sits on top of another, so every jump moves sideways as well as up. Green platforms are steady, orange ones move side to side, and the small pink ones are tricky.</div>
+      </div>
+      <div class="nameRow">
+        <label for="playerNameInput">Player name</label>
+        <input id="playerNameInput" type="text" maxlength="16" autocomplete="nickname" placeholder="Your name"/>
+        <button id="saveNameBtn" type="button">Save</button>
       </div>
       <button id="startBtn">▶ &nbsp;START CLIMBING</button>
-      <div class="tiny">Walk with ↑, turn with ← → only, jump with Space. The camera sits behind you and follows your turns.</div>
+      <div class="tiny">Walk with ↑, turn with ← → only, jump with Space, press D at a mansion door. Your player name is saved on this device.</div>
     </div>
   </div>
 
@@ -118,6 +131,7 @@
       <div class="empty"></div><div class="empty"></div><div class="empty"></div>
     </div>
     <div class="actionBtns">
+      <button id="doorTouch" aria-label="Open or close the mansion door">DOOR</button>
       <button id="jumpTouch">JUMP</button>
     </div>
   </div>
@@ -366,7 +380,8 @@
   var HOUSE_EVERY_M=100;
   var housePlats=[];       // the wide deck platforms the houses sit on
   var houseSolids=[];      // extra solid boxes (house walls + roof steps, all houses)
-  var housesReached={};    // heightM -> true, so each house toasts once per run
+  var housesReached={};    // heightM -> true, so each mansion toasts once per run
+  var mansions=[];         // {heightM, baseY, doorX, doorZ, doorPivot, doorSolid, open, trophy, trophyX, trophyZ, collected}
   var highestHouseM=0;     // tallest house reached this run
   function solidBox(cx,cz,w,d,topY,thick,kind){
     // Same shape platBox() expects; mesh is just a position carrier
@@ -390,7 +405,17 @@
     if(Math.abs(perpX)>=Math.abs(perpZ)) offX=(perpX>=0?1:-1)*2.7; else offZ=(perpZ>=0?1:-1)*2.7;
     var houseX=hx+offX, houseZ=hz+offZ;
     var baseY=deckPlat.topY; // exactly heightM on the HUD
-    var W=5.6, D=4.6, WALL_H=3.6, ROOF_H=2.1; // house width/depth (local), wall + roof height
+    var W=5.6, D=4.6, WALL_H=5.6, ROOF_H=2.1; // mansion width/depth (local), two-story walls + roof height
+    // Local axes in world space: local +Z faces the yard, local +X runs
+    // along the front. The mansion is snapped to a compass direction, so
+    // every wall maps to an axis-aligned collision box.
+    var fX=-offX/2.7, fZ=-offZ/2.7;      // local +Z (door side) in world
+    var lX=-offZ/2.7, lZ=offX/2.7;       // local +X in world
+    function localSolid(lx,lz,w,d,topY,thick,kind){
+      var cx=houseX+lx*lX+lz*fX, cz=houseZ+lx*lZ+lz*fZ;
+      var sb=solidBox(cx,cz, alongX?d:w, alongX?w:d, topY, thick, kind);
+      houseSolids.push(sb); return sb;
+    }
     var alongX=(offX!==0); // house front faces the yard, i.e. back toward deck centre
     var worldW=alongX?D:W, worldD=alongX?W:D;
     var g=new THREE.Group();
@@ -401,11 +426,34 @@
       var m=new THREE.Mesh(geo,mat); m.position.set(x,y,z);
       m.castShadow=true; m.receiveShadow=true; g.add(m); return m;
     }
-    // Walls
-    part(new THREE.BoxGeometry(W,WALL_H,D), matHouseWall, 0, WALL_H/2, 0);
-    // White corner trim + a band under the roof
+    // Walls — built as segments so the door opening is real and you can
+    // walk inside: front wall either side of the door plus a lintel
+    // above it, a full back wall, and full side walls.
+    var WT=0.35; // wall thickness
+    part(new THREE.BoxGeometry(2.2,WALL_H,WT), matHouseWall, -1.7, WALL_H/2, D/2-WT/2);
+    part(new THREE.BoxGeometry(2.2,WALL_H,WT), matHouseWall,  1.7, WALL_H/2, D/2-WT/2);
+    part(new THREE.BoxGeometry(1.2,WALL_H-2.3,WT), matHouseWall, 0, 2.3+(WALL_H-2.3)/2, D/2-WT/2);
+    part(new THREE.BoxGeometry(W,WALL_H,WT), matHouseWall, 0, WALL_H/2, -D/2+WT/2);
+    part(new THREE.BoxGeometry(WT,WALL_H,D-2*WT), matHouseWall, -W/2+WT/2, WALL_H/2, 0);
+    part(new THREE.BoxGeometry(WT,WALL_H,D-2*WT), matHouseWall,  W/2-WT/2, WALL_H/2, 0);
+    // Interior: rug, ceiling, and a warm light so the trophy glows
+    var rug=part(new THREE.BoxGeometry(W-0.9,0.06,D-0.9), new THREE.MeshStandardMaterial({color:0x9e2b25, roughness:0.95}), 0, 0.03, 0);
+    rug.castShadow=false;
+    var ceil=part(new THREE.BoxGeometry(W,0.18,D), matTrim, 0, WALL_H-0.09, 0);
+    ceil.castShadow=false;
+    var lamp=new THREE.PointLight(0xffd9a0, 0.85, 10); lamp.position.set(0,3.4,0); g.add(lamp);
+    // White corner trim, a band between the two stories, and one under the roof
     part(new THREE.BoxGeometry(W+0.18,0.28,D+0.18), matTrim, 0, WALL_H-0.1, 0);
+    part(new THREE.BoxGeometry(W+0.18,0.24,D+0.18), matTrim, 0, WALL_H/2, 0);
     part(new THREE.BoxGeometry(W+0.18,0.3,D+0.18), matTrim, 0, 0.15, 0);
+    // Porch: two columns and a slab roof over the door
+    [-1.65,1.65].forEach(function(cx){
+      var col=part(new THREE.CylinderGeometry(0.16,0.18,2.62,12), matTrim, cx, 1.31, D/2+1.15);
+      col.castShadow=true;
+      part(new THREE.BoxGeometry(0.44,0.16,0.44), matTrim, cx, 2.68, D/2+1.15);
+      part(new THREE.BoxGeometry(0.44,0.16,0.44), matTrim, cx, 0.08, D/2+1.15);
+    });
+    part(new THREE.BoxGeometry(3.8,0.2,1.6), matRoof, 0, 2.82, D/2+0.65);
     // Pyramid (hip) roof with overhang
     var roof=part(new THREE.ConeGeometry(1,ROOF_H,4), matRoof, 0, WALL_H+ROOF_H/2, 0);
     roof.rotation.y=Math.PI/4;
@@ -413,10 +461,16 @@
     // Chimney
     part(new THREE.BoxGeometry(0.62,1.5,0.62), matChimney, W*0.26, WALL_H+ROOF_H*0.62, -D*0.14);
     part(new THREE.BoxGeometry(0.82,0.18,0.82), matTrim, W*0.26, WALL_H+ROOF_H*0.62+0.82, -D*0.14);
-    // Door on the yard side, with a step and a round knob
-    part(new THREE.BoxGeometry(1.05,2.15,0.12), matDoor, 0, 1.08, D/2+0.05);
+    // Door on the yard side — hinged so D / DOOR swings it open and shut
+    var doorPivot=new THREE.Group();
+    doorPivot.position.set(-0.6, 0, D/2-0.05); g.add(doorPivot);
+    var doorPanel=new THREE.Mesh(new THREE.BoxGeometry(1.2,2.3,0.12), matDoor);
+    doorPanel.position.set(0.6,1.15,0); doorPanel.castShadow=true; doorPivot.add(doorPanel);
+    var doorInset=new THREE.Mesh(new THREE.BoxGeometry(0.86,1.7,0.05), matTrim);
+    doorInset.position.set(0.6,1.25,0.07); doorPivot.add(doorInset);
+    var knob=new THREE.Mesh(new THREE.SphereGeometry(0.075,10,8), matStar);
+    knob.position.set(1.02,1.05,0.12); doorPivot.add(knob);
     part(new THREE.BoxGeometry(1.3,0.18,0.55), matTrim, 0, 0.09, D/2+0.3);
-    var knob=part(new THREE.SphereGeometry(0.075,10,8), matStar, 0.36, 1.05, D/2+0.14); knob.castShadow=false;
     // Glowing windows either side of the door, plus one on each side wall
     function window_(x,y,z,ry){
       var grp=new THREE.Group(); grp.position.set(x,y,z); grp.rotation.y=ry; g.add(grp);
@@ -425,15 +479,50 @@
       var barV=new THREE.Mesh(new THREE.BoxGeometry(0.07,0.88,0.14), matTrim); grp.add(barV);
       var barH=new THREE.Mesh(new THREE.BoxGeometry(0.78,0.07,0.14), matTrim); grp.add(barH);
     }
-    window_(-1.75,1.95,D/2+0.04,0);
-    window_( 1.75,1.95,D/2+0.04,0);
-    window_(-W/2-0.04,1.95,0,-Math.PI/2);
-    window_( W/2+0.04,1.95,0, Math.PI/2);
-    // Collision: the walls are solid, and the roof is three shrinking
-    // steps so you can land on it and stand roughly on the slope.
+    // Lit windows on both stories
+    [1.95,4.35].forEach(function(wy){
+      window_(-1.75,wy,D/2+0.04,0);
+      window_( 1.75,wy,D/2+0.04,0);
+      window_(-W/2-0.04,wy,0,-Math.PI/2);
+      window_( W/2+0.04,wy,0, Math.PI/2);
+      window_(-1.5,wy,-D/2-0.04,Math.PI);
+      window_( 1.5,wy,-D/2-0.04,Math.PI);
+    });
+    // Collision: wall segments (with a real doorway), porch, columns —
+    // and the roof is three shrinking steps so you can land on it.
     // (Appends to houseSolids — buildTower clears it once, before the
-    // first house, so every house up the tower stays solid.)
-    houseSolids.push(solidBox(houseX,houseZ,worldW,worldD,baseY+WALL_H,WALL_H));
+    // first mansion, so every mansion up the tower stays solid.)
+    localSolid(-1.7, D/2-WT/2, 2.2, WT, baseY+WALL_H, WALL_H);
+    localSolid( 1.7, D/2-WT/2, 2.2, WT, baseY+WALL_H, WALL_H);
+    localSolid(0, D/2-WT/2, 1.2, WT, baseY+WALL_H, WALL_H-2.3); // lintel over the door
+    localSolid(0, -D/2+WT/2, W, WT, baseY+WALL_H, WALL_H);
+    localSolid(-W/2+WT/2, 0, WT, D-2*WT, baseY+WALL_H, WALL_H);
+    localSolid( W/2-WT/2, 0, WT, D-2*WT, baseY+WALL_H, WALL_H);
+    localSolid(0, D/2+0.65, 3.8, 1.6, baseY+2.92, 0.2);          // porch roof
+    localSolid(-1.65, D/2+1.15, 0.36, 0.36, baseY+2.62, 2.62);   // columns
+    localSolid( 1.65, D/2+1.15, 0.36, 0.36, baseY+2.62, 2.62);
+    // The closed door blocks the doorway; opening it lifts this solid away
+    var doorSolid=localSolid(0, D/2-0.05, 1.2, 0.3, baseY+2.3, 2.3, 'door');
+    // Spinning gold trophy inside, on a pedestal at the back of the hall
+    var trophy=new THREE.Group(); trophy.position.set(0,0,-1.15); g.add(trophy);
+    var ped=new THREE.Mesh(new THREE.CylinderGeometry(0.42,0.5,0.85,14), matTrim);
+    ped.position.y=0.43; ped.castShadow=true; trophy.add(ped);
+    var cup=new THREE.Group(); cup.position.y=0.85; trophy.add(cup);
+    var cupBase=new THREE.Mesh(new THREE.CylinderGeometry(0.3,0.34,0.12,14), matStar); cupBase.position.y=0.06; cup.add(cupBase);
+    var cupStem=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.13,0.3,10), matStar); cupStem.position.y=0.27; cup.add(cupStem);
+    var cupBowl=new THREE.Mesh(new THREE.CylinderGeometry(0.44,0.2,0.58,16), matStar); cupBowl.position.y=0.7; cupBowl.castShadow=true; cup.add(cupBowl);
+    var cupRim=new THREE.Mesh(new THREE.TorusGeometry(0.44,0.05,8,20), matStar);
+    cupRim.rotation.x=Math.PI/2; cupRim.position.y=0.99; cup.add(cupRim);
+    [-1,1].forEach(function(sd){
+      var handle=new THREE.Mesh(new THREE.TorusGeometry(0.24,0.045,8,16,Math.PI), matStar);
+      handle.position.set(sd*0.46,0.72,0); handle.rotation.z=sd>0?-Math.PI/2:Math.PI/2; cup.add(handle);
+    });
+    mansions.push({
+      heightM:heightM, baseY:baseY, open:false, collected:false,
+      doorX:houseX+fX*(D/2), doorZ:houseZ+fZ*(D/2),
+      doorPivot:doorPivot, doorSolid:doorSolid,
+      trophy:trophy, trophyX:houseX-fX*1.15, trophyZ:houseZ-fZ*1.15
+    });
     for(var s=0;s<3;s++){
       var shrink=1-(s+1)/3.4;
       houseSolids.push(solidBox(houseX,houseZ,(worldW+1.0)*shrink,(worldD+1.0)*shrink,
@@ -478,6 +567,8 @@
         if(Math.hypot(candX-treeX,candZ-treeZ)<2.9) continue;            // not touching the tree
         if(Math.hypot(candX-(treeX+0.55),candZ-(treeZ+0.3))<2.4) continue; // nor its side blob of leaves
         if(Math.abs(candX-houseX)<worldW/2+0.85 && Math.abs(candZ-houseZ)<worldD/2+0.85) continue;
+        var candLx=(candX-houseX)*lX+(candZ-houseZ)*lZ, candLz=(candX-houseX)*fX+(candZ-houseZ)*fZ;
+        if(Math.abs(candLx)<2.5 && candLz>D/2-0.6) continue; // clear of porch + columns
         var hitsBush=false;
         for(var bj=0;bj<bushPlaced.length;bj++){
           if(Math.hypot(candX-bushPlaced[bj][0],candZ-bushPlaced[bj][1])<1.7) hitsBush=true;
@@ -591,7 +682,7 @@
     // clear
     while(platGroup.children.length) platGroup.remove(platGroup.children[0]);
     while(starGroup.children.length) starGroup.remove(starGroup.children[0]);
-    platforms.length=0; stars.length=0; housePlats.length=0; houseSolids.length=0;
+    platforms.length=0; stars.length=0; housePlats.length=0; houseSolids.length=0; mansions.length=0;
     addPlatform(0,0,0,5.2,5.2,'start');
     // Footprints already placed, for the never-on-top-of-each-other rule
     var placed=[{x:0,z:0,y:0,w:5.2,effW:5.2,effD:5.2}];
@@ -685,6 +776,30 @@
   var PLAYER_R=0.34, PLAYER_H=1.78;
 
   var heightVal=document.getElementById('heightVal'), starVal=document.getElementById('starVal'), bestVal=document.getElementById('bestVal');
+  // Player name — saved on this device only (localStorage). Online
+  // accounts and the leaderboard live in the Muse version; this static
+  // Vercel copy has no backend, so the name does not follow you online.
+  var playerName='';
+  try{ playerName=(localStorage.getItem('skyclimb-player-name')||'').slice(0,16); }catch(e){}
+  var playerNameVal=document.getElementById('playerNameVal');
+  function showPlayerName(){ playerNameVal.textContent=playerName||'—'; }
+  function savePlayerName(name){
+    playerName=(name||'').trim().slice(0,16);
+    try{ if(playerName) localStorage.setItem('skyclimb-player-name', playerName); else localStorage.removeItem('skyclimb-player-name'); }catch(e){}
+    showPlayerName();
+    return playerName;
+  }
+  function bindNameRow(inputId, btnId){
+    var input=document.getElementById(inputId), btn=document.getElementById(btnId);
+    if(!input || !btn) return;
+    input.value=playerName;
+    function commit(){ savePlayerName(input.value); input.value=playerName; showToast(playerName?('Playing as '+playerName):'Player name cleared'); }
+    btn.addEventListener('click', commit);
+    input.addEventListener('keydown', function(e){ e.stopPropagation(); if(e.code==='Enter'){ commit(); input.blur(); } });
+    input.addEventListener('keyup', function(e){ e.stopPropagation(); });
+  }
+  showPlayerName();
+  bindNameRow('playerNameInput','saveNameBtn');
   var toast=document.getElementById('toast');
   var overlay=document.getElementById('overlay'), overlayCard=document.getElementById('overlayCard');
   var heightBar=document.getElementById('heightBar');
@@ -697,7 +812,7 @@
     mark.className='houseMark';
     mark.style.bottom=(hp.houseHeightM/(towerTopY*1.4)*100)+'%';
     var markLabel=document.createElement('span');
-    markLabel.textContent='🏠 '+hp.houseHeightM+' m';
+    markLabel.textContent='🏰 '+hp.houseHeightM+' m';
     mark.appendChild(markLabel);
     heightBarWrap.appendChild(mark);
   });
@@ -708,6 +823,7 @@
     buildTower();
     timeSec=0; // moving platforms start in the same place every run, too
     housesReached={}; highestHouseM=0;
+    mansions.forEach(function(m){ m.doorSolid.baseW=m.doorSolid.w; m.doorSolid.baseD=m.doorSolid.d; });
     pos.set(0,0.28,0); vel.set(0,0,0); yaw=Math.PI; targetYaw=Math.PI;
     grounded=true; coyote=0; groundPlat=platforms[0]||null; heightM=0; starCount=0; walkCycle=0; walkBlend=0;
     legL.rotation.set(0,0,0); legR.rotation.set(0,0,0); armL.rotation.set(0,0,0); armR.rotation.set(0,0,0);
@@ -730,20 +846,44 @@
     overlayCard.innerHTML=
       '<div style="font-size:12px; letter-spacing:.14em; font-weight:800; color:#fb7185;">'+(reason==='win'?'YOU REACHED THE TOP!':'YOU FELL!')+'</div>'+
       '<h1 style="margin-top:6px;">'+(reason==='win'?'Top of<br/><em>the tower!</em>':'So close.<br/><em>Climb again?</em>')+'</h1>'+
-      '<p>You reached <b style="color:#fff;">'+Math.round(heightM)+' m</b> and collected <b style="color:#fff;">★ '+starCount+'</b>. '+(reason==='win'?'You reached the platform at the very top. Amazing climbing!':(highestHouseM?'You made it to the house at '+highestHouseM+' m! ':'')+'The next platform is waiting — watch the moving ones, they slide side to side.')+'</p>'+
+      '<p>You reached <b style="color:#fff;">'+Math.round(heightM)+' m</b> and collected <b style="color:#fff;">★ '+starCount+'</b>. '+(reason==='win'?'You reached the platform at the very top. Amazing climbing!':(highestHouseM?'You made it to the mansion at '+highestHouseM+' m! ':'')+'The next platform is waiting — watch the moving ones, they slide side to side.')+'</p>'+
       '<div class="controlsGrid"><div><b>Walk / Turn</b><br/><kbd>↑</kbd><kbd>↓</kbd> walk &nbsp;<kbd>←</kbd><kbd>→</kbd> turn<br/>Turn only with arrow keys</div><div><b>Restart</b><br/>Press <kbd>SPACE</kbd> to play again<br/><span style="opacity:.85">Space jumps while you play, and restarts here.</span></div><div><b>Camera</b><br/>Fixed behind you in third-person — it turns only when you turn with <kbd>←</kbd><kbd>→</kbd></div><div><b>Best height</b><br/>'+Math.round(bestM)+' m</div></div>'+
+      '<div class="nameRow"><label for="playerNameInput2">Player name</label><input id="playerNameInput2" type="text" maxlength="16" autocomplete="nickname" placeholder="Your name"/><button id="saveNameBtn2" type="button">Save</button></div>'+
       '<button id="restartBtn">↻ &nbsp;PLAY AGAIN</button>'+
       '<div class="tiny">Press <b>SPACE</b> to restart &nbsp;•&nbsp; Your best height this session: '+Math.round(bestM)+' m</div>';
     overlay.classList.remove('hidden');
     var rb=document.getElementById('restartBtn');
     if(rb) rb.addEventListener('click', startGame);
+    bindNameRow('playerNameInput2','saveNameBtn2');
   }
   document.getElementById('startBtn').addEventListener('click', startGame);
 
+  // --- Mansion doors: D key or the DOOR button toggles the nearest door ---
+  function toggleNearestDoor(){
+    if(state!=='playing') return;
+    var best=null, bestD=3.6;
+    for(var i=0;i<mansions.length;i++){
+      var m=mansions[i];
+      if(Math.abs(pos.y-m.baseY)>3) continue;
+      var d=Math.hypot(pos.x-m.doorX, pos.z-m.doorZ);
+      if(d<bestD){ bestD=d; best=m; }
+    }
+    if(!best){ showToast('Go to the mansion door, then press D'); return; }
+    best.open=!best.open;
+    if(best.open){ best.doorSolid.w=0; best.doorSolid.d=0; best.doorSolid.topY=best.baseY-10; }
+    else { best.doorSolid.w=best.doorSolid.baseW; best.doorSolid.d=best.doorSolid.baseD; best.doorSolid.topY=best.baseY+2.3; }
+    showToast(best.open?'🚪 Door open — find the trophy!':'🚪 Door closed');
+    beep(best.open?440:330,0.12,'triangle',0.09);
+  }
+  // Remember each door solid's closed size (world axes may be swapped)
+  mansions.forEach(function(m){ m.doorSolid.baseW=m.doorSolid.w; m.doorSolid.baseD=m.doorSolid.d; });
+
   // --- Input: keyboard ---
   window.addEventListener('keydown',function(e){
+    if(e.target && (e.target.tagName==='INPUT' || e.target.tagName==='TEXTAREA')) return; // typing a player name
     if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].indexOf(e.code)>=0) e.preventDefault();
     keys[e.code]=true;
+    if(e.code==='KeyD' && !e.repeat) toggleNearestDoor();
     if(e.code==='Space' && !e.repeat){
       if(state==='playing') tryJump();       // Space = jump during play
       else startGame();                        // Space = start on title, restart (fresh run) on game-over / win
@@ -844,6 +984,37 @@
     jumpBtn.addEventListener('touchcancel',releaseJump);
   }
   jumpBtn.addEventListener('contextmenu',function(e){ e.preventDefault(); });
+
+  // DOOR button — independent press, like JUMP, so it never cancels a
+  // held D-pad walk/turn.
+  var doorBtn=document.getElementById('doorTouch');
+  var lastDoorPressAt=0;
+  function pressDoor(){
+    lastDoorPressAt=performance.now();
+    doorBtn.classList.add('held');
+    ensureAudio();
+    toggleNearestDoor();
+  }
+  function releaseDoor(){ doorBtn.classList.remove('held'); }
+  if(hasPointerEvents){
+    doorBtn.addEventListener('pointerdown',function(e){
+      e.preventDefault();
+      try{ doorBtn.setPointerCapture(e.pointerId); }catch(err){}
+      pressDoor();
+    });
+    doorBtn.addEventListener('pointerup',function(e){ e.preventDefault(); releaseDoor(); });
+    doorBtn.addEventListener('pointercancel',releaseDoor);
+    doorBtn.addEventListener('lostpointercapture',releaseDoor);
+  } else {
+    doorBtn.addEventListener('touchstart',function(e){ e.preventDefault(); pressDoor(); },{passive:false});
+    doorBtn.addEventListener('touchend',function(e){ e.preventDefault(); releaseDoor(); },{passive:false});
+    doorBtn.addEventListener('touchcancel',releaseDoor);
+  }
+  doorBtn.addEventListener('contextmenu',function(e){ e.preventDefault(); });
+  doorBtn.addEventListener('click',function(){
+    if(performance.now()-lastDoorPressAt<400) return;
+    ensureAudio(); toggleNearestDoor();
+  });
   // Click fallback (mouse / keyboard activation of the button). Deduped against
   // the pointerdown/touchstart press above, which the browser follows with a
   // synthetic click — without this guard one tap would jump twice.
@@ -977,6 +1148,13 @@
           else p.mesh.position.x=p.baseX+Math.sin(timeSec*p.speed+p.phase)*p.range;
         }
       }
+      // mansion doors swing, trophies spin
+      for(var mi=0;mi<mansions.length;mi++){
+        var mn=mansions[mi];
+        var targetRot=mn.open?-1.85:0;
+        mn.doorPivot.rotation.y+=(targetRot-mn.doorPivot.rotation.y)*Math.min(1,dt*7);
+        if(!mn.collected) mn.trophy.rotation.y+=dt*1.8;
+      }
       // stars spin/bob
       for(var s=0;s<stars.length;s++){
         var st=stars[s]; if(st.taken) continue;
@@ -1047,11 +1225,22 @@
           if(dx*dx+dyy*dyy+dz*dz < 1.15){ st2.taken=true; st2.mesh.visible=false; starCount++; starVal.textContent='★ '+starCount; sStar(); showToast('★ Star collected!  '+starCount+' total'); }
         }
 
-        // Reached a house? (each one toasts once per run)
+        // Found a mansion trophy?
+        for(var ti=0;ti<mansions.length;ti++){
+          var tm=mansions[ti];
+          if(tm.collected) continue;
+          if(Math.abs(pos.y-tm.baseY)<2.2 && Math.hypot(pos.x-tm.trophyX, pos.z-tm.trophyZ)<1.35){
+            tm.collected=true; tm.trophy.visible=false;
+            showToast('🏆 You found the trophy in the '+tm.heightM+' m mansion!');
+            sStar(); setTimeout(sStar,140); setTimeout(sStar,280);
+          }
+        }
+
+        // Reached a mansion? (each one toasts once per run)
         if(grounded && groundPlat && groundPlat.kind==='house' && !housesReached[groundPlat.houseHeightM]){
           housesReached[groundPlat.houseHeightM]=true;
           highestHouseM=Math.max(highestHouseM, groundPlat.houseHeightM);
-          showToast('🏠 You reached the house at '+groundPlat.houseHeightM+' m!');
+          showToast('🏰 You reached the mansion at '+groundPlat.houseHeightM+' m! Press D at the door');
           sStar(); setTimeout(sStar,140);
         }
 
