@@ -814,6 +814,32 @@
   var keys={};
   var touch={up:false,down:false,left:false,right:false};
   var timeSec=0;
+  // __PLAT_CLOCK_START__
+  // Moving platforms run on a SHARED clock, not each player's local start
+  // time, so every player sees each orange platform in the same place at
+  // the same moment. The shared time is wall-clock time since a fixed
+  // epoch; in multiplayer the joiner measures its clock offset against the
+  // host (timestamp exchange) and corrects for skew. Single player uses
+  // the same shared clock, so platforms already match before joining.
+  var PLAT_EPOCH_MS=1735689600000; // 2025-01-01T00:00:00Z
+  function platTimeAt(localNowMs, offsetMs){ return ((localNowMs+offsetMs)-PLAT_EPOCH_MS)/1000; }
+  function platOffsetFromSample(c0, hostNow, c1){
+    // c0/c1: joiner clock at send/receive; hostNow: host clock at reply.
+    // Assume symmetric delay: host time at receipt ~= hostNow + rtt/2.
+    return (hostNow + (c1-c0)/2) - c1;
+  }
+  function platSlideAt(plat, sharedSec){ return Math.sin(sharedSec*plat.speed+plat.phase)*plat.range; }
+  // __PLAT_CLOCK_END__
+  var platClockOffsetMs=0, platClockTargetMs=0;
+  function platTimeSec(){ return platTimeAt(Date.now(), platClockOffsetMs); }
+  function setPlatClockOffset(ms, snap){
+    platClockTargetMs=ms;
+    if(snap) platClockOffsetMs=ms;
+  }
+  window.__platClock={platTimeAt:platTimeAt, platOffsetFromSample:platOffsetFromSample,
+    platSlideAt:platSlideAt, platTimeSec:platTimeSec, setOffset:setPlatClockOffset,
+    offsetMs:function(){ return platClockOffsetMs; }, epochMs:PLAT_EPOCH_MS};
+  var prevPlatTimeSec=platTimeSec();
   var walkCycle=0, walkBlend=0; // walkCycle advances with distance walked; walkBlend fades anim in/out
   // Player collision box — pos is at the feet, box extends up PLAYER_H
   var PLAYER_R=0.34, PLAYER_H=1.78;
@@ -865,7 +891,7 @@
 
   function resetGame(){
     buildTower();
-    timeSec=0; // moving platforms start in the same place every run, too
+    timeSec=0; // stars/camera only — moving platforms run on the shared clock, never reset
     housesReached={}; highestHouseM=0;
     mansions.forEach(function(m){ m.doorSolid.baseW=m.doorSolid.w; m.doorSolid.baseD=m.doorSolid.d; });
     pos.set(0,0.28,0); vel.set(0,0,0); yaw=Math.PI; targetYaw=Math.PI;
@@ -1195,6 +1221,17 @@
     try{
       var nowMs=performance.now(); var dt=Math.min((nowMs-lastNow)/1000, 0.05); lastNow=nowMs; if(dt<=0) dt=0.016;
       timeSec+=dt;
+      // Slew any clock-offset correction gradually while playing so
+      // platforms never jump underfoot; snap when not in a run.
+      if(platClockOffsetMs!==platClockTargetMs){
+        if(state!=='playing') platClockOffsetMs=platClockTargetMs;
+        else {
+          var maxStep=dt*250; // correct up to 250 ms of skew per second
+          var diff=platClockTargetMs-platClockOffsetMs;
+          platClockOffsetMs+=Math.max(-maxStep,Math.min(maxStep,diff));
+        }
+      }
+      var platNow=platTimeSec(), platPrev=prevPlatTimeSec; prevPlatTimeSec=platNow;
 
       // moving platforms
       for(var i=0;i<platforms.length;i++){
@@ -1202,8 +1239,8 @@
         if(p.moving){
           // Slides along X or Z — whichever axis kept its path clear of
           // every other platform when the tower was built
-          if(p.axis==='z') p.mesh.position.z=p.baseZ+Math.sin(timeSec*p.speed+p.phase)*p.range;
-          else p.mesh.position.x=p.baseX+Math.sin(timeSec*p.speed+p.phase)*p.range;
+          if(p.axis==='z') p.mesh.position.z=p.baseZ+platSlideAt(p,platNow);
+          else p.mesh.position.x=p.baseX+platSlideAt(p,platNow);
         }
       }
       // mansion doors swing, trophies spin
@@ -1238,8 +1275,8 @@
         // --- Solid movement, one axis at a time so nothing can be passed through ---
         // If standing on a moving platform, ride it first
         if(grounded && groundPlat && groundPlat.moving){
-          var rideDelta=(Math.sin(timeSec*groundPlat.speed+groundPlat.phase)
-                        -Math.sin((timeSec-dt)*groundPlat.speed+groundPlat.phase))*groundPlat.range;
+          var rideDelta=platSlideAt(groundPlat,platNow)-platSlideAt(groundPlat,platPrev);
+          rideDelta=Math.max(-groundPlat.range*2,Math.min(groundPlat.range*2,rideDelta));
           if(groundPlat.axis==='z') pos.z+=rideDelta; else pos.x+=rideDelta;
         }
         // X axis: move, then get pushed out of any solid side
@@ -1430,7 +1467,7 @@
   // ask to join and cannot play/see the room until the host approves.
   var MP_MAX=8, MP_SEND_EVERY=1/60; // 60 Hz position packets
   var mp={mode:'none', peer:null, code:'', hostConn:null, conns:{}, pending:{},
-          players:{}, remotes:{}, posConns:{}, hostPosConn:null, sendAcc:0, hostRetries:0, myId:'', mySlot:0, seq:0};
+          players:{}, remotes:{}, posConns:{}, hostPosConn:null, sendAcc:0, hostRetries:0, myId:'', mySlot:0, seq:0, clockTimer:0, clockBestRtt:1e9};
   var mpStatusEl=document.getElementById('mpStatus');
   var mpPanel=document.getElementById('mpPanel');
   var mpPanelTitle=document.getElementById('mpPanelTitle');
@@ -1602,7 +1639,7 @@
     var slot=1; while(used[slot]) slot++;
     mp.players[id]={name:pend.name, slot:slot};
     mp.conns[id]=pend.conn;
-    try{ pend.conn.send({t:'approved', hostName:playerName, slot:slot, players:mpRosterList()}); }catch(e){}
+    try{ pend.conn.send({t:'approved', hostName:playerName, slot:slot, players:mpRosterList(), hostNow:Date.now()}); }catch(e){}
     showToast('✅ '+pend.name+' joined your room');
     mpSetStatus('Room '+mp.code+' — share the code. You approve every join.');
     mpBroadcastRoster(); mpRenderPanel();
@@ -1635,6 +1672,9 @@
       showToast('👋 '+name+' wants to join — approve or deny');
       beep(660,0.12,'triangle',0.09);
       mpRenderPanel();
+    } else if(data.t==='clock' && mp.players[id]){
+      // Timestamp exchange so the joiner's moving platforms match ours.
+      try{ conn.send({t:'clockReply', c0:+data.c0||0, hostNow:Date.now()}); }catch(e){}
     } else if(data.t==='name' && mp.players[id]){
       var nn=mpCleanName(data.name); if(nn){ mp.players[id].name=nn; mpBroadcastRoster(); mpRenderPanel(); }
     }
@@ -1655,7 +1695,8 @@
     for(var pid in mp.pending){ try{ mp.pending[pid].conn.close(); }catch(e){} }
     if(mp.peer){ try{ mp.peer.destroy(); }catch(e){} }
     mp={mode:'none', peer:null, code:'', hostConn:null, conns:{}, pending:{},
-        players:{}, remotes:mp.remotes, posConns:{}, hostPosConn:null, sendAcc:0, hostRetries:0, myId:'', mySlot:0, seq:0};
+        players:{}, remotes:mp.remotes, posConns:{}, hostPosConn:null, sendAcc:0, hostRetries:0, myId:'', mySlot:0, seq:0, clockTimer:0, clockBestRtt:1e9};
+    setPlatClockOffset(0, state!=='playing'); // back to own wall clock
     mpClearRemotes();
     mpSetStatus('Single player, or host / join a room.');
     mpRenderPanel();
@@ -1685,7 +1726,7 @@
     if(!requirePlayerName()) return;
     if(typeof Peer==='undefined'){ mpSetStatus('Multiplayer could not load (network). Single player still works.'); return; }
     if(!isRetry){ mpLeave(true); mp.hostRetries=0; }
-    mp.mode='host'; mp.code=mpMakeCode();
+    mp.mode='host'; mp.code=mpMakeCode(); setPlatClockOffset(0, state!=='playing');
     mpSetStatus('Creating room…');
     mpRenderPanel();
     var peer=new Peer(mpPeerIdFor(mp.code), {debug:0});
@@ -1745,6 +1786,10 @@
         if(!data || typeof data!=='object') return;
         if(data.t==='approved'){
           mp.mode='joined'; mp.mySlot=+data.slot||0; mp.hostName=data.hostName||'Host';
+          // Rough offset from the approval, then refine with a timestamp
+          // exchange so moving platforms match the host's exactly.
+          if(data.hostNow) setPlatClockOffset(platOffsetFromSample(Date.now(), +data.hostNow, Date.now()), state!=='playing');
+          mpClockSyncBurst(); mp.clockTimer=0;
           // Separate unreliable/unordered channel for 60 Hz positions;
           // join/approve/deny/roster stay on the reliable connection.
           try{
@@ -1760,6 +1805,12 @@
           showToast('✅ Host approved you — start climbing!');
           beep(880,0.12,'triangle',0.09);
           mpRenderPanel();
+        } else if(data.t==='clockReply' && mp.mode==='joined'){
+          var c1=Date.now(), rtt=c1-(+data.c0||c1);
+          if(rtt>=0 && rtt<2000 && rtt<=mp.clockBestRtt){
+            mp.clockBestRtt=rtt;
+            setPlatClockOffset(platOffsetFromSample(+data.c0, +data.hostNow, c1), state!=='playing');
+          }
         } else if(data.t==='denied'){
           var reason=data.reason||'The host said no';
           mpLeave(true);
@@ -1791,6 +1842,15 @@
       },12000);
     });
     peer.on('error',mpPeerError);
+  }
+  function mpClockPing(){
+    if(mp.mode==='joined' && mp.hostConn && mp.hostConn.open){
+      try{ mp.hostConn.send({t:'clock', c0:Date.now()}); }catch(e){}
+    }
+  }
+  function mpClockSyncBurst(){
+    mp.clockBestRtt=1e9;
+    for(var i=0;i<5;i++) setTimeout(mpClockPing, i*150);
   }
   window.__mpBlocksStart=function(){ return mp.mode==='pending'||mp.mode==='joining'; };
   window.__mpNameChanged=function(){
@@ -1854,6 +1914,7 @@
       mpAnimateRemote(r,dt);
       r.mesh.position.y=r.baseY+r.bob;
     }
+    if(mp.mode==='joined'){ mp.clockTimer+=dt; if(mp.clockTimer>=10){ mp.clockTimer=0; mpClockSyncBurst(); } }
     if(mp.mode!=='host' && mp.mode!=='joined') return;
     mp.sendAcc+=dt;
     if(mp.sendAcc<MP_SEND_EVERY) return;
@@ -1885,7 +1946,7 @@
   window.__mpTest={mp:mp, approve:mpApprove, deny:mpDeny, hostData:mpHostHandleData,
                    makeCode:mpMakeCode, peerIdFor:mpPeerIdFor, cleanName:mpCleanName,
                    applyPacket:mpApplyPacket, myPacket:mpMyPacket, sendEvery:MP_SEND_EVERY,
-                   makeRemote:mpMakeRemote, animateRemote:mpAnimateRemote};
+                   makeRemote:mpMakeRemote, animateRemote:mpAnimateRemote, clockPing:mpClockPing};
 
   resize();
   // initial camera

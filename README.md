@@ -19,7 +19,9 @@ signaling; no backend or database):
    each other's climbers on the same tower. Everyone looks the same
    (orange jacket, teal cap) with the same walking animation. Positions
    sync 60 times a second on a low-latency channel with prediction, so
-   other climbers move smoothly.
+   other climbers move smoothly. Moving (orange) platforms run on a
+   shared clock synced to the host, so they are in the same place for
+   every player at the same moment.
 
 Online accounts and the leaderboard live in the Muse version of Sky Climb.
 
