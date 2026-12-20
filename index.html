@@ -358,7 +358,7 @@
     grp.rotation.x=-0.55; grp.rotation.z=-0.25;
     return grp;
   }
-  armR.add(makeSword());
+  var localSword=makeSword(); armR.add(localSword); armR.userData.sword=localSword;
   // head
   var head=new THREE.Mesh(new THREE.SphereGeometry(0.30,20,16), new THREE.MeshStandardMaterial({color:0xe8b088, roughness:STYLE_ROUGHNESS, metalness:0}));
   head.position.y=1.42; head.castShadow=true; player.add(head);
@@ -869,6 +869,39 @@
   var swingT=0, lastSwingAt=0; // sword swing animation + cooldown
   // __SWORD_START__
   var SWORD_RANGE=2.7, SWORD_COOLDOWN_MS=450, SWORD_KNOCK=11.5, SWORD_LAUNCH=13.5;
+  var SWING_ANIM_SECONDS=0.24;
+  function swordSwingPose(progress){
+    // Minecraft-style attack: a very fast shoulder chop down and across
+    // the front of the body, then a snap back to the angled idle hold.
+    // Square-root easing makes the chop peak early (about 1/4 through),
+    // like Minecraft, instead of a slow symmetric overhead swing.
+    var p=Math.max(0,Math.min(1,progress||0));
+    var arc=Math.sin(Math.sqrt(p)*Math.PI);
+    return {
+      armX:-1.38*arc,  // arm chops forward in front, not overhead
+      armY:0.62*arc,   // shoulder twists across the body
+      armZ:-0.78*arc,  // right hand sweeps toward/through the centre
+      swordX:-0.72*arc,
+      swordZ:0.48*arc
+    };
+  }
+  function applySwordSwing(arm,progress){
+    var pose=swordSwingPose(progress);
+    arm.rotation.x+=pose.armX;
+    arm.rotation.y=pose.armY;
+    arm.rotation.z=pose.armZ;
+    var sword=arm.userData&&arm.userData.sword;
+    if(sword){
+      sword.rotation.x=-0.55+pose.swordX;
+      sword.rotation.z=-0.25+pose.swordZ;
+    }
+  }
+  function resetSwordSwing(arm){
+    arm.rotation.y=0;
+    arm.rotation.z=0;
+    var sword=arm.userData&&arm.userData.sword;
+    if(sword){ sword.rotation.x=-0.55; sword.rotation.z=-0.25; }
+  }
   function swordKnock(ax,ay,az,ayaw,bx,by,bz){
     // Returns the knockback velocity for a victim at (bx,by,bz) hit by an
     // attacker at (ax,ay,az) facing ayaw — or null if the swing misses.
@@ -1126,7 +1159,7 @@
     if(state!=='playing') return;
     var now=performance.now();
     if(now-lastSwingAt<SWORD_COOLDOWN_MS) return; // no spam swinging
-    lastSwingAt=now; swingT=0.28; ensureAudio(); sSwing();
+    lastSwingAt=now; swingT=SWING_ANIM_SECONDS; ensureAudio(); sSwing();
     if(mp.mode==='host'){
       for(var cid in mp.conns){ try{ mp.conns[cid].send({t:'swingFx', slot:0}); }catch(e){} }
       mpHostSwing('host', pos.x, pos.y, pos.z, yaw, playerName);
@@ -1645,12 +1678,10 @@
         }
       }
       if(swingT>0){
-        // Sword swing: big overhead chop with the right arm
+        // Minecraft-style sword swing: fast chop across the front
         swingT=Math.max(0,swingT-dt);
-        var swingCurve=Math.sin((1-swingT/0.28)*Math.PI);
-        armR.rotation.x+=-2.3*swingCurve;
-        armR.rotation.z=-0.9*swingCurve;
-      } else armR.rotation.z=0;
+        applySwordSwing(armR,1-swingT/SWING_ANIM_SECONDS);
+      } else resetSwordSwing(armR);
       if(player.userData.jumpT>0){ player.userData.jumpT-=dt; var sq=1+Math.sin((player.userData.jumpT/0.18)*Math.PI)*0.08; player.scale.set(2-sq>0?1/Math.sqrt(sq):1, sq, 1/Math.sqrt(sq)); }
       else player.scale.set(1,1,1);
 
@@ -1799,7 +1830,7 @@
       hand.position.y=-0.52; pivot.add(hand); grp.add(pivot); return pivot;
     }
     var rArmL=makeRemoteArm(-0.48), rArmR=makeRemoteArm(0.48);
-    rArmR.add(makeSword()); // same sword as the local player
+    var remoteSword=makeSword(); rArmR.add(remoteSword); rArmR.userData.sword=remoteSword; // same sword as the local player
     var rHead=new THREE.Mesh(new THREE.SphereGeometry(0.30,20,16),
       new THREE.MeshStandardMaterial({color:0xe8b088, roughness:STYLE_ROUGHNESS, metalness:0}));
     rHead.position.y=1.42; rHead.castShadow=true; grp.add(rHead);
@@ -1938,7 +1969,7 @@
       mp.players[id].lastSwingAt=nowMs;
       for(var cid2 in mp.conns) if(cid2!==id){ try{ mp.conns[cid2].send({t:'swingFx', slot:mp.players[id].slot}); }catch(e){} }
       var ar=mp.remotes[id];
-      if(ar){ ar.swingT=0.28; mpHostSwing(id, ar.sx, ar.sy, ar.sz, ar.tyaw, mp.players[id].name); }
+      if(ar){ ar.swingT=SWING_ANIM_SECONDS; mpHostSwing(id, ar.sx, ar.sy, ar.sz, ar.tyaw, mp.players[id].name); }
     } else if(data.t==='clock' && mp.players[id]){
       // Timestamp exchange so the joiner's moving platforms match ours.
       try{ conn.send({t:'clockReply', c0:+data.c0||0, hostNow:Date.now()}); }catch(e){}
@@ -2074,7 +2105,7 @@
           mpRenderPanel();
         } else if(data.t==='swingFx' && mp.mode==='joined'){
           var sfx=mpSlotPlayer(+data.slot||0);
-          if(sfx && mp.remotes[sfx.id]) mp.remotes[sfx.id].swingT=0.28;
+          if(sfx && mp.remotes[sfx.id]) mp.remotes[sfx.id].swingT=SWING_ANIM_SECONDS;
         } else if(data.t==='knock' && mp.mode==='joined'){
           applyKnock(mpClamp(data.vx,-20,20), mpClamp(data.vy,0,25), mpClamp(data.vz,-20,20), mpCleanName(data.by)||'Someone');
         } else if(data.t==='clockReply' && mp.mode==='joined'){
@@ -2164,11 +2195,10 @@
       r.mesh.rotation.z*=idleK;
     }
     if(r.swingT>0){
+      // Same Minecraft-style chop as the local player
       r.swingT=Math.max(0,r.swingT-dt);
-      var rCurve=Math.sin((1-r.swingT/0.28)*Math.PI);
-      u.armR.rotation.x+=-2.3*rCurve;
-      u.armR.rotation.z=-0.9*rCurve;
-    } else u.armR.rotation.z=0;
+      applySwordSwing(u.armR,1-r.swingT/SWING_ANIM_SECONDS);
+    } else resetSwordSwing(u.armR);
   }
   window.__mpTick=function(dt){
     var now=performance.now();
@@ -2226,6 +2256,7 @@
                    applyPacket:mpApplyPacket, myPacket:mpMyPacket, sendEvery:MP_SEND_EVERY,
                    makeRemote:mpMakeRemote, animateRemote:mpAnimateRemote, clockPing:mpClockPing,
                    trySwing:trySwing, hostSwing:mpHostSwing, swordKnock:swordKnock,
+                   swordSwingPose:swordSwingPose, swingAnimSeconds:SWING_ANIM_SECONDS,
                    doorPromptText:doorPromptText, trophyInReach:trophyInReach};
   window.__gameTest={mansions:mansions, platforms:platforms, housePlats:housePlats,
                      getState:function(){ return state; }};
