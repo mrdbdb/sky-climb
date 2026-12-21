@@ -82,16 +82,21 @@
   .mpBtn.danger{background:#fb7185; color:#2a060d}
   .mpBtn:disabled{opacity:.45; cursor:default}
   #mpStatus{font-size:13px; font-weight:700; margin-top:8px; color:#cfe3de}
-  #mpPanel{max-height:calc(100dvh - 170px); overflow-y:auto; -webkit-overflow-scrolling:touch; touch-action:pan-y; position:absolute; left:12px; top:76px; z-index:40; width:min(300px,86vw); background:rgba(8,20,32,.94); border:1px solid rgba(255,255,255,.18); border-radius:14px; padding:12px; display:none; box-shadow:0 12px 32px rgba(0,0,0,.4)}
+  /* Multiplayer info: top-right code chip (below HUD + toast); tap to expand all info */
+  #mpPanel{position:absolute; right:14px; top:116px; z-index:40; display:none; text-align:right}
   #mpPanel.show{display:block}
+  #mpPanelToggle{display:inline-flex; align-items:center; gap:7px; min-height:44px; padding:8px 10px; border:1px solid rgba(255,255,255,.22); border-radius:999px; background:rgba(8,20,32,.72); backdrop-filter:blur(6px); color:#fff; font:inherit; font-size:15px; font-weight:900; cursor:pointer; touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; box-shadow:0 8px 24px rgba(0,0,0,.3)}
+  #mpPanelToggle:active{background:rgba(8,20,32,.9)}
+  #mpPanel .mpCode{font-size:16px; font-weight:900; letter-spacing:.14em; color:var(--accent)}
+  #mpPanelChevron{font-size:13px; opacity:.85}
+  #mpPanelBody{display:none; margin-top:8px; width:min(300px,86vw); max-height:calc(100dvh - 240px); overflow-y:auto; -webkit-overflow-scrolling:touch; touch-action:pan-y; background:rgba(8,20,32,.9); border:1px solid rgba(255,255,255,.18); border-radius:14px; padding:12px; text-align:left; box-shadow:0 12px 32px rgba(0,0,0,.4)}
+  #mpPanel.expanded #mpPanelBody{display:block}
   #mpPanel h3{margin:0 0 6px; font-size:15px}
-  #mpPanel .mpCode{font-size:24px; font-weight:900; letter-spacing:.18em; color:var(--accent)}
   #mpPanelStatus{font-size:13px; color:#cfe3de; margin:6px 0}
   #mpRoster{font-size:13px; margin:6px 0; line-height:1.5}
   .mpRequest{display:flex; gap:8px; align-items:center; justify-content:space-between; background:rgba(255,255,255,.07); border-radius:10px; padding:8px; margin:8px 0}
   .mpRequest b{overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
-  .mpRequest .mpBtn{padding:8px 10px; min-height:38px}
-  @media (max-width:640px){ #mpPanel{top:64px} }
+  .mpRequest .mpBtn{padding:8px 10px; min-height:44px}
   #playerNameVal{display:inline-block; max-width:110px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; vertical-align:bottom}
   .dpad .empty{visibility:hidden}
   .actionBtns{display:flex; flex-direction:column; gap:10px; align-items:flex-end; pointer-events:auto}
@@ -129,6 +134,13 @@
     .controlsGrid{gap:6px; margin:10px 0}
     .controlsGrid div{padding:7px 8px; font-size:12px}
     #heightBarWrap{display:none}
+    #mpPanel{right:8px; top:calc(160px + env(safe-area-inset-top, 0px))}
+    #mpPanelToggle{background:rgba(8,20,32,.58); padding:7px 11px; font-size:14px}
+    #mpPanelBody{width:min(280px,86vw); max-height:calc(100dvh - 280px); background:rgba(8,20,32,.82)}
+  }
+  @media (max-height:520px) and (pointer:coarse){
+    #mpPanel{top:calc(52px + env(safe-area-inset-top, 0px))}
+    #mpPanelBody{max-height:calc(100dvh - 130px)}
   }
   @media (min-width:900px){ .dpad{opacity:.92} }
   /* Only show touch dpad prominently on touch, but keep visible for audit/probe on all sizes as buttons */
@@ -214,14 +226,16 @@
   </div>
 
   <div id="mpPanel">
-    <h3 id="mpPanelTitle">Multiplayer</h3>
-    <div class="mpCode" id="mpPanelCode"></div>
-    <div id="mpPanelStatus"></div>
-    <div id="mpRequests"></div>
-    <div id="mpRoster"></div>
-    <div class="mpRow">
-      <button class="mpBtn secondary" id="mpCopyBtn" type="button">Copy code</button>
-      <button class="mpBtn danger" id="mpLeaveBtn" type="button">Leave</button>
+    <button id="mpPanelToggle" type="button" aria-expanded="false" aria-label="Show multiplayer info"><span class="mpCode" id="mpPanelCode"></span><span id="mpPanelChevron" aria-hidden="true">▾</span></button>
+    <div id="mpPanelBody">
+      <h3 id="mpPanelTitle">Multiplayer</h3>
+      <div id="mpPanelStatus"></div>
+      <div id="mpRequests"></div>
+      <div id="mpRoster"></div>
+      <div class="mpRow">
+        <button class="mpBtn secondary" id="mpCopyBtn" type="button">Copy code</button>
+        <button class="mpBtn danger" id="mpLeaveBtn" type="button">Leave</button>
+      </div>
     </div>
   </div>
 
@@ -1984,6 +1998,28 @@
   var mpPanelStatus=document.getElementById('mpPanelStatus');
   var mpRequestsEl=document.getElementById('mpRequests');
   var mpRosterEl=document.getElementById('mpRoster');
+  var mpPanelToggle=document.getElementById('mpPanelToggle');
+  var mpPanelChevron=document.getElementById('mpPanelChevron');
+  var mpPanelExpanded=false; // collapsed: only the room code chip shows
+  function mpSetPanelExpanded(v){
+    mpPanelExpanded=!!v;
+    mpPanel.classList.toggle('expanded', mpPanelExpanded);
+    if(mpPanelToggle){
+      mpPanelToggle.setAttribute('aria-expanded', mpPanelExpanded?'true':'false');
+      mpPanelToggle.setAttribute('aria-label', mpPanelExpanded?'Hide multiplayer info':'Show multiplayer info');
+    }
+    if(mpPanelChevron) mpPanelChevron.textContent=mpPanelExpanded?'▴':'▾';
+  }
+  mpSetPanelExpanded(false);
+  if(mpPanelToggle){
+    // Tap toggles all info; never swings the sword or steals held controls
+    mpPanelToggle.addEventListener('pointerdown',function(e){ e.stopPropagation(); });
+    mpPanelToggle.addEventListener('touchstart',function(e){ e.stopPropagation(); },{passive:true});
+    mpPanelToggle.addEventListener('click',function(e){
+      e.preventDefault(); e.stopPropagation();
+      mpSetPanelExpanded(!mpPanelExpanded);
+    });
+  }
   function mpCleanName(n){ return String(n||'').trim().slice(0,16); }
   function mpMakeCode(){
     var chars='ABCDEFGHJKMNPQRSTUVWXYZ23456789', c='';
@@ -2003,7 +2039,7 @@
   function mpRenderPanel(){
     var active=mp.mode!=='none';
     mpPanel.classList.toggle('show', active);
-    if(!active) return;
+    if(!active){ if(mpPanelExpanded) mpSetPanelExpanded(false); return; }
     mpPanelTitle.textContent=mp.mode==='host'?'👥 Your room — you approve joins':
       (mp.mode==='pending'?'👥 Waiting for approval':'👥 Multiplayer room');
     mpPanelCode.textContent=mp.code||'';
@@ -2200,6 +2236,7 @@
       if(!name){ try{ conn.send({t:'denied', reason:'Enter a player name first'}); }catch(e){} return; }
       if(mp.players[id]) return;
       mp.pending[id]={name:name, conn:conn};
+      mpSetPanelExpanded(true); // never miss a join request behind the code chip
       showToast('👋 '+name+' wants to join — approve or deny');
       beep(660,0.12,'triangle',0.09);
       mpRenderPanel();
@@ -2492,7 +2529,7 @@
   });
   window.addEventListener('beforeunload',function(){ if(mp.peer){ try{ mp.peer.destroy(); }catch(e){} } });
   // exposed for logic tests
-  window.__mpTest={mp:mp, approve:mpApprove, deny:mpDeny, hostData:mpHostHandleData,
+  window.__mpTest={mp:mp, approve:mpApprove, deny:mpDeny, hostData:mpHostHandleData, renderPanel:mpRenderPanel, setPanelExpanded:mpSetPanelExpanded, isPanelExpanded:function(){ return mpPanelExpanded; },
                    makeCode:mpMakeCode, peerIdFor:mpPeerIdFor, cleanName:mpCleanName,
                    applyPacket:mpApplyPacket, myPacket:mpMyPacket, sendEvery:MP_SEND_EVERY,
                    makeRemote:mpMakeRemote, animateRemote:mpAnimateRemote, clockPing:mpClockPing,

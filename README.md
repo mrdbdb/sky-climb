@@ -31,7 +31,9 @@ signaling; no backend or database):
    **Host a room**, and share the 6-letter code.
 2. Friend: enter their player name, tap **MULTIPLAYER**, type the code, and
    tap **Ask to join**.
-3. Host taps **Approve** or **Deny**. Only approved players join and see
+3. In a room, the code shows as a chip at the top right; tap it to see
+   all the multiplayer info (status, climbers, Copy code, Leave). A new
+   join request opens it by itself. Host taps **Approve** or **Deny**. Only approved players join and see
    each other's climbers on the same tower. Everyone looks the same
    (orange jacket, teal cap, same sword) with the same walking animation.
    Positions sync 60 times a second on a low-latency channel with
