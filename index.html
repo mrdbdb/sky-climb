@@ -150,7 +150,7 @@
         <div style="font-size:12px; letter-spacing:.14em; font-weight:800; color:var(--accent2);">🎮 HOW HIGH CAN YOU GO?</div>
         <div class="menuLogo" aria-hidden="true">🎮</div>
         <h1>Sky <em>Climb</em></h1>
-        <p class="menuTagline">Jump up. <b style="color:#fff;">Don't look down.</b><br/>Climb through <b style="color:#fff;">100 mansions</b> all the way to <b style="color:#fff;">10,000 meters</b>.</p>
+        <p class="menuTagline">Jump up. <b style="color:#fff;">Don't look down.</b><br/>Climb through <b style="color:#fff;">100 houses</b> all the way to <b style="color:#fff;">10,000 meters</b>.</p>
         <div><span id="menuBest">🏆 Best height: 0 m</span></div>
       <div class="nameRow">
         <label for="playerNameInput">Player name (required)</label>
@@ -168,12 +168,12 @@
       <section class="menuPanel hidden" id="howPanel" aria-label="How to play">
         <div style="font-size:12px; letter-spacing:.14em; font-weight:800; color:var(--accent2);">🎮 SKY CLIMB</div>
         <h1>How to <em>play</em></h1>
-      <p>You're the little climber in the orange jacket and teal cap. Hop from platform to platform and climb as high as you can. There's a two-story mansion waiting for you at <b style="color:#fff;">100 meters</b>, and the same mansion again every 100 meters after that — <b style="color:#fff;">100 mansions</b> in all, all the way up to <b style="color:#fff;">10,000 meters</b>, each with its own sign. When you're near a mansion door, words on your screen tell you to press <b style="color:#fff;">D</b> (or tap OPEN DOOR) to open it — the gold trophy is right inside the door, easy to grab. You also carry a <b style="color:#fff;">sword</b>: click your mouse (or tap SWING SWORD) to swing it and knock other players flying! The tower is exactly the same every time you play, so you can learn every jump. You have <b style="color:#fff;">3 lives</b> (the hearts at the top). A bad fall costs one life and puts you back on the highest platform you reached — lose all 3 and the climb is over.</p>
+      <p>You're the little climber in the orange jacket and teal cap. Hop from platform to platform and climb as high as you can. There's a two-story house waiting for you at <b style="color:#fff;">100 meters</b>, and the same house again every 100 meters after that — <b style="color:#fff;">100 houses</b> in all, all the way up to <b style="color:#fff;">10,000 meters</b>, each with its own sign. When you're near a house door, words on your screen tell you to press <b style="color:#fff;">D</b> (or tap OPEN DOOR) to open it — the gold trophy is right inside the door — walk up and touch it to collect it. You also carry a <b style="color:#fff;">sword</b>: click your mouse (or tap SWING SWORD) to swing it and knock other players flying! The tower is exactly the same every time you play, so you can learn every jump. You have <b style="color:#fff;">3 lives</b> (the hearts at the top). A bad fall costs one life and puts you back on the highest platform you reached — lose all 3 and the climb is over.</p>
       <div class="controlsGrid">
         <div><b>Walk &amp; Turn</b><br/><kbd>↑</kbd> forward &nbsp;<kbd>↓</kbd> back<br/><kbd>←</kbd> <kbd>→</kbd> turn left / right<br/><span style="opacity:.85">You walk where you face. Turn only with <kbd>←</kbd> <kbd>→</kbd>. On phone: use the D-pad — the side buttons turn you.</span></div>
         <div><b>Jump</b><br/><kbd>SPACE</kbd> to jump<br/><span style="opacity:.85">Hold <kbd>↑</kbd> to leap forward — turn with <kbd>←</kbd> <kbd>→</kbd> even in the air. On phone: hold a D-pad button with one finger and tap JUMP with another — they work at the same time. You have 3 lives: a bad fall costs a heart and respawns you on your highest platform. Lose all 3 hearts and press <kbd>SPACE</kbd> to restart with 3 fresh lives.</span></div>
         <div><b>Sword &amp; Camera</b><br/><span style="opacity:.85">Click your <b style="color:#fff;">mouse</b> to swing your sword — hit another player and they get knocked back and launched into the air! On phone, tap <b style="color:#fff;">SWING SWORD</b>. The camera stays fixed behind your climber and turns only when you turn with <kbd>←</kbd> <kbd>→</kbd>.</span></div>
-        <div><b>Goal</b><br/>Land on the next platform above you and reach the mansions every 100 m — 100 mansions, up to 10,000 m! Near a mansion door, on-screen words tell you to press <kbd>D</kbd> (or tap OPEN DOOR) to open it, and the trophy is right inside the door. The tower never changes — every platform is in the same place every game. The higher you climb, the smaller and farther apart the platforms get — same distance for a stretch, then a bigger jump. No platform sits on top of another, so every jump moves sideways as well as up. Green platforms are steady, orange ones move side to side, and the small pink ones are tricky.</div>
+        <div><b>Goal</b><br/>Land on the next platform above you and reach the houses every 100 m — 100 houses, up to 10,000 m! Near a house door, on-screen words tell you to press <kbd>D</kbd> (or tap OPEN DOOR) to open it, and the trophy is right inside the door — touch it to collect it. The tower never changes — every platform is in the same place every game. The higher you climb, the smaller and farther apart the platforms get — same distance for a stretch, then a bigger jump. No platform sits on top of another, so every jump moves sideways as well as up. Green platforms are steady, orange ones move side to side, and the small pink ones are tricky.</div>
       </div>
         <button class="menuBtn secondary backToMenuBtn" type="button">← &nbsp;BACK TO MAIN MENU</button>
       </section>
@@ -622,8 +622,8 @@
     // The closed door blocks the doorway; opening it lifts this solid away
     var doorSolid=localSolid(0, D/2-0.05, 1.2, 0.3, baseY+2.3, 2.3, 'door');
     // Spinning gold trophy right inside the door on a low pedestal, with a
-    // glowing ring on the floor — easy to reach and grab as soon as you
-    // walk in (generous pickup radius in the game loop).
+    // glowing ring on the floor. The player collects it only by touching
+    // it (touch-only pickup in the game loop).
     var trophy=new THREE.Group(); trophy.position.set(0,0,0.95); g.add(trophy);
     var glowRing=new THREE.Mesh(new THREE.TorusGeometry(0.95,0.06,8,28),
       new THREE.MeshBasicMaterial({color:0xffc81a, fog:false}));
@@ -1049,8 +1049,10 @@
   // __DOOR_PROMPT_END__
   // __TROPHY_START__
   function trophyInReach(px,py,pz,m){
-    // Generous pickup: anywhere near the trophy inside the door grabs it.
-    return Math.abs(py-m.baseY)<2.6 && Math.hypot(px-m.trophyX, pz-m.trophyZ)<2.3;
+    // Touch-only pickup: the player's body must contact the trophy
+    // pedestal (pedestal radius 0.6 + player radius 0.34 ≈ 0.95) at
+    // trophy level. Standing near it or at the doorway does not collect.
+    return Math.abs(py-m.baseY)<=1.0 && Math.hypot(px-m.trophyX, pz-m.trophyZ)<=0.95;
   }
   // __TROPHY_END__
   var camPos=new THREE.Vector3(0,5,9);
@@ -1247,7 +1249,7 @@
     document.getElementById('endPanel').innerHTML=
       '<div style="font-size:12px; letter-spacing:.14em; font-weight:800; color:#fb7185;">'+(reason==='win'?'YOU REACHED THE TOP!':'OUT OF LIVES!')+'</div>'+
       '<h1 style="margin-top:6px;">'+(reason==='win'?'Top of<br/><em>the tower!</em>':'So close.<br/><em>Climb again?</em>')+'</h1>'+
-      '<p>You reached <b style="color:#fff;">'+Math.round(heightM)+' m</b>. '+(reason==='win'?'You reached the platform at the very top. Amazing climbing!':(highestHouseM?'You made it to the mansion at '+highestHouseM+' m! ':'')+'The next platform is waiting — watch the moving ones, they slide side to side.')+'</p>'+
+      '<p>You reached <b style="color:#fff;">'+Math.round(heightM)+' m</b>. '+(reason==='win'?'You reached the platform at the very top. Amazing climbing!':(highestHouseM?'You made it to the house at '+highestHouseM+' m! ':'')+'The next platform is waiting — watch the moving ones, they slide side to side.')+'</p>'+
       '<div class="controlsGrid"><div><b>Walk / Turn</b><br/><kbd>↑</kbd><kbd>↓</kbd> walk &nbsp;<kbd>←</kbd><kbd>→</kbd> turn<br/>Turn only with arrow keys</div><div><b>Restart</b><br/>Press <kbd>SPACE</kbd> to play again<br/><span style="opacity:.85">Space jumps while you play, and restarts here.</span></div><div><b>Camera</b><br/>Fixed behind you in third-person — it turns only when you turn with <kbd>←</kbd><kbd>→</kbd></div><div><b>Best height</b><br/>'+Math.round(bestM)+' m</div></div>'+
       '<div class="nameRow"><label for="playerNameInput2">Player name (required)</label><input id="playerNameInput2" type="text" maxlength="16" autocomplete="nickname" placeholder="Your name"/><button id="saveNameBtn2" type="button">Save</button></div>'+
       '<button id="restartBtn">↻ &nbsp;PLAY AGAIN</button>'+
@@ -1304,7 +1306,7 @@
     if(state!=='playing') return;
     var near=nearestMansion(3.6);
     var best=near?near.m:null;
-    if(!best){ showToast('Go to the mansion door, then press D'); return; }
+    if(!best){ showToast('Go to the house door, then press D'); return; }
     best.open=!best.open;
     if(best.open){ best.doorSolid.w=0; best.doorSolid.d=0; best.doorSolid.topY=best.baseY-10; }
     else { best.doorSolid.w=best.doorSolid.baseW; best.doorSolid.d=best.doorSolid.baseD; best.doorSolid.topY=best.baseY+2.3; }
@@ -1818,7 +1820,7 @@
           if(tm.collected) continue;
           if(trophyInReach(pos.x,pos.y,pos.z,tm)){
             tm.collected=true; tm.trophy.visible=false;
-            showToast('🏆 You got the trophy in the '+tm.heightM+' m mansion!');
+            showToast('🏆 You got the trophy in the '+tm.heightM+' m house!');
             sChime(); setTimeout(sChime,140); setTimeout(sChime,280);
           }
         }
@@ -1827,7 +1829,7 @@
         if(grounded && groundPlat && groundPlat.kind==='house' && !housesReached[groundPlat.houseHeightM]){
           housesReached[groundPlat.houseHeightM]=true;
           highestHouseM=Math.max(highestHouseM, groundPlat.houseHeightM);
-          showToast('🏰 You reached the mansion at '+groundPlat.houseHeightM+' m! Press D at the door');
+          showToast('🏠 You reached the house at '+groundPlat.houseHeightM+' m! Press D at the door');
           sChime(); setTimeout(sChime,140);
         }
 
