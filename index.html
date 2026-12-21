@@ -957,24 +957,26 @@
   var swingT=0, lastSwingAt=0; // sword swing animation + cooldown
   // __SWORD_START__
   var SWORD_RANGE=2.7, SWORD_COOLDOWN_MS=450, SWORD_KNOCK=11.5, SWORD_LAUNCH=13.5;
-  var SWING_ANIM_SECONDS=0.24;
+  var SWING_ANIM_SECONDS=0.28;
   function swordSwingPose(progress){
-    // Big straight-forward chop, like chopping something in front of
-    // you, exaggerated so it reads clearly from behind: the right arm
-    // lifts the sword high in front (hand above the shoulder, blade
-    // pointing up-and-forward, never back over the head), then the
-    // chop drives the hand and blade tip well forward and down,
-    // ending with the arm extended forward-down in front of the body
-    // (hand nowhere near the hip) before recovering to the idle hold.
-    // Rotation is about X only (armY/armZ/swordZ stay 0), so there is
-    // no sideways/across-body motion at all: the blade stays in the
-    // vertical plane the player is facing, pointing forward throughout.
+    // Mostly-forward swing, like slashing/thrusting straight out in
+    // front of you: the windup pulls the sword back close to the body
+    // with the blade upright (tip near the player, NOT high overhead,
+    // so the swing does not have far to drop), then the main swing
+    // drives the arm forward and rotates the blade to point straight
+    // forward, so the tip travels far more forward than down
+    // (about +1.50 forward vs 0.86 down from windup to swing end),
+    // ending with the arm extended in front before recovering to the
+    // forward idle hold. Rotation is about X only (armY/armZ/swordZ
+    // stay 0), so there is no sideways/across-body motion at all: the
+    // blade stays in the vertical plane the player is facing and
+    // points forward (never backward) throughout.
     var p=Math.max(0,Math.min(1,progress||0));
     function seg(a,b,t){ t=Math.max(0,Math.min(1,t)); t=t*t*(3-2*t); return a+(b-a)*t; }
     var armX, swordX;
-    if(p<0.28){ var t=p/0.28; armX=seg(0,-2.55,t); swordX=seg(0,1.85,t); }
-    else if(p<0.60){ var t2=(p-0.28)/0.32; armX=seg(-2.55,-1.00,t2); swordX=seg(1.85,1.70,t2); }
-    else { var t3=(p-0.60)/0.40; armX=seg(-1.00,0,t3); swordX=seg(1.70,0,t3); }
+    if(p<0.30){ var t=p/0.30; armX=seg(0,0.25,t); swordX=seg(0,-1.15,t); }
+    else if(p<0.62){ var t2=(p-0.30)/0.32; armX=seg(0.25,-1.30,t2); swordX=seg(-1.15,1.72,t2); }
+    else { var t3=(p-0.62)/0.38; armX=seg(-1.30,0,t3); swordX=seg(1.72,0,t3); }
     return {armX:armX, armY:0, armZ:0, swordX:swordX, swordZ:0};
   }
   function applySwordSwing(arm,progress){
