@@ -31,6 +31,8 @@ signaling; no backend or database):
    **Host a room**, and share the 6-letter code.
 2. Friend: enter their player name, tap **MULTIPLAYER**, type the code, and
    tap **Ask to join**.
+   On the multiplayer page, **PLAY** stays off until you host a room or
+   the host approves your join — single player starts from the main menu.
 3. In a room, the code shows as a chip at the top right; tap it to see
    all the multiplayer info (status, climbers, Copy code, Leave). A new
    join request opens it by itself. Host taps **Approve** or **Deny**. Only approved players join and see

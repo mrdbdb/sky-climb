@@ -48,6 +48,7 @@
   .menuBtn.secondary{background:var(--accent2); color:#04150a; border:0}
   #mpPlayBtn,#mainMenuBtn{width:100%; border:0; border-radius:12px; padding:15px 16px; font-size:17px; font-weight:900; letter-spacing:.02em; cursor:pointer; min-height:52px}
   #mpPlayBtn{background:var(--accent); color:#1a1200; margin:2px 0 12px}
+  #mpPlayBtn:disabled{background:rgba(255,255,255,.14); color:rgba(255,255,255,.45); cursor:default}
   #mainMenuBtn{background:rgba(255,255,255,.12); color:#fff; border:1px solid rgba(255,255,255,.25); margin-top:12px}
   .menuPanel h1{margin-top:6px}
   /* Touch controls */
@@ -212,11 +213,11 @@
         <div class="mpRow">
           <button class="mpBtn" id="mpHostBtn" type="button">Host a room</button>
           <input id="mpCodeInput" type="text" maxlength="6" autocomplete="off" placeholder="CODE" aria-label="Room code"/>
-          <button class="mpBtn secondary" id="mpJoinBtn" type="button">Ask to join</button>
+          <button class="mpBtn secondary" id="mpJoinBtn" type="button" disabled>Ask to join</button>
         </div>
-        <div id="mpStatus">Single player, or host / join a room.</div>
+        <div id="mpStatus">Host a room or enter a code to play.</div>
       </div>
-        <button id="mpPlayBtn" type="button">▶ &nbsp;PLAY — START CLIMBING</button>
+        <button id="mpPlayBtn" type="button" disabled>▶ &nbsp;PLAY — START CLIMBING</button>
         <button class="menuBtn secondary backToMenuBtn" type="button">← &nbsp;BACK TO MAIN MENU</button>
         <div class="tiny">You need a player name to host or join. Set it on the main menu.</div>
       </section>
@@ -1262,6 +1263,11 @@
   function startGame(){
     if(state==='title' && menuScreen==='how') return; // reading instructions; use Back first
     if(window.__mpBlocksChimet && window.__mpBlocksChimet()){ showToast('Waiting for the host to approve you…'); return; }
+    // Multiplayer page: only hosting a room or an approved join can start.
+    // (Main-menu PLAY single player and game-over restart are unaffected.)
+    if(state==='title' && menuScreen==='multiplayer' && !(window.__mpCanStart && window.__mpCanStart())){
+      showToast('Host a room or enter a code first!'); return;
+    }
     if(!requirePlayerName()) return;
     ensureAudio();
     resetGame();
@@ -2036,7 +2042,17 @@
     for(var id in mp.players) list.push({id:id, name:mp.players[id].name, host:false, slot:mp.players[id].slot});
     return list;
   }
+  function mpCanStart(){ return mp.mode==='host' || mp.mode==='joined'; }
+  window.__mpCanStart=mpCanStart;
+  function mpUpdateMenuButtons(){
+    var play=document.getElementById('mpPlayBtn');
+    if(play) play.disabled=!mpCanStart();
+    var join=document.getElementById('mpJoinBtn');
+    var input=document.getElementById('mpCodeInput');
+    if(join) join.disabled=!input || (input.value||'').trim().length!==6;
+  }
   function mpRenderPanel(){
+    mpUpdateMenuButtons();
     var active=mp.mode!=='none';
     mpPanel.classList.toggle('show', active);
     if(!active){ if(mpPanelExpanded) mpSetPanelExpanded(false); return; }
@@ -2274,7 +2290,7 @@
         players:{}, remotes:mp.remotes, posConns:{}, hostPosConn:null, sendAcc:0, hostRetries:0, myId:'', mySlot:0, seq:0, clockTimer:0, clockBestRtt:1e9};
     setPlatClockOffset(0, state!=='playing'); // back to own wall clock
     mpClearRemotes();
-    mpSetStatus('Single player, or host / join a room.');
+    mpSetStatus('Host a room or enter a code to play.');
     mpRenderPanel();
     if(!silent) showToast('Left multiplayer');
   }
@@ -2296,11 +2312,11 @@
       if(mp.peer && !mp.peer.destroyed){ try{ mp.peer.reconnect(); }catch(e){} }
       return;
     }
-    mpSetStatus('Multiplayer error: '+(type||'unknown')+'. Single player still works.');
+    mpSetStatus('Multiplayer error: '+(type||'unknown')+'. Host a room or enter a code to play.');
   }
   function mpStartHost(isRetry){
     if(!requirePlayerName()) return;
-    if(typeof Peer==='undefined'){ mpSetStatus('Multiplayer could not load (network). Single player still works.'); return; }
+    if(typeof Peer==='undefined'){ mpSetStatus('Multiplayer could not load (network). Go back to the main menu for single player.'); return; }
     if(!isRetry){ mpLeave(true); mp.hostRetries=0; }
     mp.mode='host'; mp.code=mpMakeCode(); setPlatClockOffset(0, state!=='playing');
     mpSetStatus('Creating room…');
@@ -2334,7 +2350,7 @@
     var input=document.getElementById('mpCodeInput');
     var code=(input.value||'').trim().toUpperCase();
     if(code.length!==6){ mpSetStatus('Type the 6-letter room code first.'); input.focus(); return; }
-    if(typeof Peer==='undefined'){ mpSetStatus('Multiplayer could not load (network). Single player still works.'); return; }
+    if(typeof Peer==='undefined'){ mpSetStatus('Multiplayer could not load (network). Go back to the main menu for single player.'); return; }
     mpLeave(true);
     mp.mode='joining'; mp.code=code;
     mpSetStatus('Asking host of room '+code+' for approval…');
@@ -2395,7 +2411,7 @@
         } else if(data.t==='denied'){
           var reason=data.reason||'The host said no';
           mpLeave(true);
-          mpSetStatus('Not approved: '+reason+'. You can play single player or try another room.');
+          mpSetStatus('Not approved: '+reason+'. Host a room or try another code.');
           showToast('🚫 '+reason);
         } else if(data.t==='roster' && mp.mode==='joined'){
           var others=(data.players||[]).filter(function(p){ return p.id!==mp.myId; });
@@ -2519,6 +2535,8 @@
     e.stopPropagation(); if(e.code==='Enter') mpJoinRoom();
   });
   document.getElementById('mpCodeInput').addEventListener('keyup',function(e){ e.stopPropagation(); });
+  document.getElementById('mpCodeInput').addEventListener('input',mpUpdateMenuButtons);
+  mpUpdateMenuButtons();
   document.getElementById('mpLeaveBtn').addEventListener('click',function(){ mpLeave(false); });
   document.getElementById('mpCopyBtn').addEventListener('click',function(){
     if(!mp.code) return;
@@ -2529,7 +2547,7 @@
   });
   window.addEventListener('beforeunload',function(){ if(mp.peer){ try{ mp.peer.destroy(); }catch(e){} } });
   // exposed for logic tests
-  window.__mpTest={mp:mp, approve:mpApprove, deny:mpDeny, hostData:mpHostHandleData, renderPanel:mpRenderPanel, setPanelExpanded:mpSetPanelExpanded, isPanelExpanded:function(){ return mpPanelExpanded; },
+  window.__mpTest={mp:mp, approve:mpApprove, deny:mpDeny, hostData:mpHostHandleData, renderPanel:mpRenderPanel, canStart:mpCanStart, updateMenuButtons:mpUpdateMenuButtons, setPanelExpanded:mpSetPanelExpanded, isPanelExpanded:function(){ return mpPanelExpanded; },
                    makeCode:mpMakeCode, peerIdFor:mpPeerIdFor, cleanName:mpCleanName,
                    applyPacket:mpApplyPacket, myPacket:mpMyPacket, sendEvery:MP_SEND_EVERY,
                    makeRemote:mpMakeRemote, animateRemote:mpAnimateRemote, clockPing:mpClockPing,
