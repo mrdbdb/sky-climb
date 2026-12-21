@@ -100,7 +100,8 @@
   #toast{position:absolute; left:50%; top:74px; transform:translateX(-50%); background:rgba(0,0,0,.82); color:#fff; padding:8px 14px; border-radius:999px; font-size:13px; font-weight:700; opacity:0; transition:opacity .25s; pointer-events:none; white-space:nowrap; z-index:30}
   #toast.show{opacity:1}
   /* Progress bar sits a bit higher than centre (up to 48px); on short screens the shift shrinks so its top stays clear of the HUD plates. */
-  #heightBarWrap{position:absolute; right:14px; top:calc(50% - clamp(0px, calc(19vh - 88px), 48px)); transform:translateY(-50%); width:10px; height:min(62vh,640px); background:rgba(255,255,255,.14); border-radius:999px; pointer-events:none}
+  /* Right offset clears the 104px action-button column (right:14px..118px) with a visible gap, markers included */
+  #heightBarWrap{position:absolute; right:136px; top:calc(50% - clamp(0px, calc(19vh - 88px), 48px)); transform:translateY(-50%); width:10px; height:min(62vh,640px); background:rgba(255,255,255,.14); border-radius:999px; pointer-events:none}
   #heightBar{position:absolute; bottom:0; left:0; right:0; background:linear-gradient(to top, var(--accent2), var(--accent)); height:0%; border-radius:999px}
   .houseMark{position:absolute; left:-3px; right:-3px; height:3px; background:#fff; border-radius:2px; box-shadow:0 1px 4px rgba(0,0,0,.5)}
   .houseMark span{position:absolute; right:16px; top:50%; transform:translateY(-50%); font-size:11px; font-weight:800; white-space:nowrap; text-shadow:0 1px 4px rgba(0,0,0,.7)}
