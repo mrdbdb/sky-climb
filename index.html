@@ -474,6 +474,7 @@
   // PROGRESSIVE spacing: gaps get BIGGER and BIGGER as you climb higher, never smaller.
   // t = 0 at the bottom of the tower, 1 at the very top.
   var towerTopY=300; // actual cumulative height of the tower, set by buildTower() for the height bar
+  var towerMaxR=42; // soft world radius, set by buildTower() from the tower's real extent (see below)
   function climbT(i){ var t=(i-1)/Math.max(1,TOTAL_PLAT-2); return t<0?0:(t>1?1:t); }
   // Platforms sit FARTHER APART than before, and the distance grows as you
   // climb — but in STRETCHES, not every single platform: the gap stays the
@@ -927,6 +928,21 @@
       // The top platform keeps its normal green colour — no special finish colour.
     }
     towerTopY=py; // tallest platform Y — height bar is now relative to the real progressive tower
+    // Soft world radius must clear EVERY platform, with room to stand on
+    // its far edge. Mansion-exit platforms can land well out toward a
+    // corner (the first ones past the 200 m deck sit at radius ~43.7,
+    // and the farthest platform centre is ~48.6), so a fixed radius of
+    // 42 projected the player back onto that circle every frame:
+    // forward (outward) movement was cancelled and only sideways
+    // sliding along the circle remained. Derive the limit from the
+    // generated tower instead — farthest platform edge (including a
+    // moving platform's slide) plus a margin.
+    towerMaxR=42;
+    for(var ri=0;ri<platforms.length;ri++){
+      var rp=platforms[ri];
+      var reach=Math.hypot(rp.baseX,rp.baseZ)+(rp.moving?rp.range:0)+rp.w/2+4;
+      if(reach>towerMaxR) towerMaxR=reach;
+    }
     refreshSolids();
   }
   buildTower(); towerBuilt=true;
@@ -1747,8 +1763,12 @@
         pos.x+=vel.x*dt; resolveHorizontalX();
         // Z axis: move, then get pushed out of any solid side
         pos.z+=vel.z*dt; resolveHorizontalZ();
-        // keep inside a soft world radius so you don't wander forever
-        var rr=Math.hypot(pos.x,pos.z); if(rr>42){ pos.x*=42/rr; pos.z*=42/rr; }
+        // Keep inside a soft world radius so you don't wander forever.
+        // towerMaxR is derived from the tower's real extent in
+        // buildTower() so it never cuts through a platform (a fixed 42
+        // used to block forward movement on the platforms past the
+        // 200 m mansion, leaving only sideways sliding).
+        var rr=Math.hypot(pos.x,pos.z); if(rr>towerMaxR){ pos.x*=towerMaxR/rr; pos.z*=towerMaxR/rr; }
         // Y axis: gravity, then land on tops / bonk undersides — never tunnel through
         var prevFeetY=pos.y;
         // Exact ballistic step (position from the velocity at the
