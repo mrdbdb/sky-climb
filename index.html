@@ -481,12 +481,13 @@
   // same for 10 platforms, then steps up to the next distance. (Same rng()
   // calls as before, so the tower is still exactly the same every run.)
   function stageT(i){ var stage=Math.min(8, Math.floor((i-1)/10)); return stage/8; } // 0 for platforms 1–10, 1/8 for 11–20, … 1 at the top
-  // Vertical gap for the jump from platform i-1 up to platform i: 2.75 in the first stretch -> 3.9 in the last
-  // (a tiny bit smaller than the old 2.8 -> 4.1, so the hardest jumps up top are a little kinder)
-  function vertGapFor(i){ return 2.75 + stageT(i)*1.15; }
-  // Horizontal step (centre-to-centre) for platform i: ~4.6 in the first stretch -> ~8.4 in the
-  // last (was ~4.7 -> ~8.9), the same distance all through each stretch (just ±0.25 of jitter so it doesn't feel stamped out)
-  function horizStepFor(i){ return (4.6 + stageT(i)*3.8) + (rng()-0.5)*0.5; }
+  // Vertical gap for the jump from platform i-1 up to platform i: 2.75 in the first stretch -> 3.5 in the last
+  // (smaller than the old 2.75 -> 3.9, so the biggest rises are not so big)
+  function vertGapFor(i){ return 2.75 + stageT(i)*0.75; }
+  // Horizontal step (centre-to-centre) for platform i: ~4.6 in the first stretch -> ~7.3 in the
+  // last (was ~4.6 -> ~8.4, so the biggest distances are smaller), the same distance all through
+  // each stretch (just ±0.25 of jitter so it doesn't feel stamped out)
+  function horizStepFor(i){ return (4.6 + stageT(i)*2.7) + (rng()-0.5)*0.5; }
   // --- The same house every 100 meters ---
   // Displayed height is feetY * 1.4, so a house deck whose top sits at
   // heightM / 1.4 world units reads exactly heightM on the HUD when you
@@ -815,7 +816,7 @@
     if(bestB) return bestB;
     return {x:Math.max(-36,Math.min(36,px+Math.cos(ang)*step)),
             z:Math.max(-36,Math.min(36,pz+Math.sin(ang)*step)),
-            ang:ang, step:step, axis:'x'};
+            ang:ang, step:step, axis:'x', fallback:true};
   }
 
   var towerBuilt=false;
@@ -836,7 +837,7 @@
       var t=stageT(i); // stretch-based: same for 10 platforms, then steps up
       // Leaving a mansion should be easy, not the hardest jump on the
       // tower: the first platform past the deck sits lower (rise capped
-      // at 2.6 instead of up to 3.9) and the second one is capped too.
+      // at 2.6 instead of up to 3.5) and the second one is capped too.
       var vgap=vertGapFor(i);
       if(platsSinceHouse===1) vgap=Math.min(vgap,2.6);
       else if(platsSinceHouse===2) vgap=Math.min(vgap,3.1);
@@ -865,10 +866,10 @@
       var ang, step=horizStepFor(i);
       if(i<=5){ ang=Math.atan2(-1,-0.35)+(rng()-0.5)*0.8; }
       else { ang=rng()*Math.PI*2; }
-      if(isHouse){ step=8.6; }
-      if(prevWasHouse){ step=8.6; ang=houseAng+(rng()-0.5)*0.5; }
-      else if(platsSinceHouse===2){ step=Math.min(step,7.8); ang=houseAng+(rng()-0.5)*0.9; }
-      else if(approachStep){ step=Math.min(step,7.8); }
+      if(isHouse){ step=7.6; }
+      if(prevWasHouse){ step=7.6; ang=houseAng+(rng()-0.5)*0.5; }
+      else if(platsSinceHouse===2){ step=Math.min(step,7.0); ang=houseAng+(rng()-0.5)*0.9; }
+      else if(approachStep){ step=Math.min(step,7.0); }
       var prevPlat=platforms[platforms.length-1];
       if(!isHouse && platsSinceHouse>2){
         // Keep the tower roughly over the island by steering the direction back
@@ -895,15 +896,21 @@
       else { w=3.6-t*1.1; }                                     // 3.6 -> 2.5
       var mrange=kind==='moving' ? 2.3+t*1.5 : 0;
       var axes=kind==='moving' ? ['x','z'] : ['x'];
-      // Around a house the jump length may flex a little (8.6–9.9,
-      // closer than the old 8.8–11.3) so the big deck itself never lands
+      // Around a house the jump length may flex a little (7.6–8.7,
+      // closer than the old 8.6–9.9) so the big deck itself never lands
       // on top of an earlier platform; the second platform after a
       // mansion may flex up a touch to clear footprints. Everywhere
       // else the stretch's set distance stays exact.
-      var stepOpts=(isHouse||prevWasHouse) ? [8.6,9.2,9.9]
-                 : (platsSinceHouse===2 || approachStep) ? [step,step+0.4,step+0.8]
+      var stepOpts=(isHouse||prevWasHouse) ? [7.6,8.1,8.7]
+                 : (platsSinceHouse===2 || approachStep) ? [step,step+0.25,step+0.5]
                  : [step];
       var spot=chooseSpot(px,pz,ang,step,stepOpts,w,mrange,axes,isHouse,y,placed);
+      // The big mansion deck sometimes has no clear spot at the smaller
+      // distance; rather than overlap an earlier platform, retry that
+      // one placement a little farther out (still under the old 9.9 max).
+      if(spot.fallback && (isHouse||prevWasHouse)){
+        spot=chooseSpot(px,pz,ang,9.2,[9.2,9.7],w,mrange,axes,isHouse,y,placed);
+      }
       px=spot.x; pz=spot.z;
       if(isHouse) houseAng=spot.ang; // the climb continues the way you actually arrived
       var plat=addPlatform(px,y,pz,w,w,kind);

@@ -8,7 +8,7 @@ the way up to **10,000 m**, each with its own sign. Near a mansion door,
 on-screen words tell you to press **D** (or tap **OPEN DOOR**) to open it, and the
 gold trophy is right inside the door, easy to grab. The platforms around
 each mansion are closer, lower, and bigger, so arriving and leaving are
-easy, and the hardest jumps higher up are a tiny bit smaller than before.
+easy, and where platform distances used to be big, they are smaller now.
 Your sword swings straight forward in a chop, blade pointing the way you face.
 You have 3 lives (hearts): a bad fall costs one and respawns you on the
 highest platform you reached; lose all 3 and the climb is over.
