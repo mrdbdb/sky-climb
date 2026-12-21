@@ -68,7 +68,6 @@
   #menuTouch.held{background:var(--accent); color:#111}
   #doorPrompt{position:absolute; left:50%; bottom:150px; transform:translateX(-50%); background:rgba(8,20,32,.92); border:2px solid var(--accent); color:#fff; padding:10px 18px; border-radius:999px; font-size:17px; font-weight:900; letter-spacing:.02em; opacity:0; transition:opacity .18s; pointer-events:none; white-space:nowrap; z-index:35; box-shadow:0 8px 24px rgba(0,0,0,.4)}
   #doorPrompt.show{opacity:1}
-  @media (max-width:640px){ #doorPrompt{bottom:196px; font-size:15px; padding:9px 14px} }
   .nameRow{display:flex; gap:8px; align-items:center; margin:0 0 12px}
   .nameRow label{font-size:13px; font-weight:800; white-space:nowrap}
   .nameRow input{flex:1; min-width:0; border:1px solid rgba(255,255,255,.25); background:rgba(255,255,255,.08); color:#fff; border-radius:10px; padding:11px 12px; font-size:15px; font-weight:700}
@@ -106,10 +105,23 @@
   .houseMark{position:absolute; left:-3px; right:-3px; height:3px; background:#fff; border-radius:2px; box-shadow:0 1px 4px rgba(0,0,0,.5)}
   .houseMark span{position:absolute; right:16px; top:50%; transform:translateY(-50%); font-size:11px; font-weight:800; white-space:nowrap; text-shadow:0 1px 4px rgba(0,0,0,.7)}
   #errorBox{position:absolute; left:12px; right:12px; bottom:120px; background:#7f1d1d; color:#fff; padding:10px 12px; border-radius:10px; font-size:13px; display:none; z-index:50; white-space:pre-wrap}
-  @media (max-width:640px){
-    #hud{padding:8px 8px; gap:6px}
+  /* Mobile / short landscape: compact, see-through controls so more of the
+     game shows. Height + Lives stay; Best/Player hide (Best is on the menu).
+     Every touch target stays >=44px and labels are unchanged. */
+  @media (max-width:640px), (max-height:520px) and (pointer:coarse){
+    #hud{padding:calc(6px + env(safe-area-inset-top, 0px)) 8px 0; gap:6px}
     #hud #titlePlate{display:none}
-    .statRow{gap:10px; padding:6px 10px} .statRow b{font-size:15px} .statRow small{font-size:9px}
+    .hudPlate{background:rgba(10,18,28,.55); border-radius:10px}
+    .statRow{gap:12px; padding:5px 9px} .statRow b{font-size:14px} .statRow small{font-size:9px}
+    .statRow>div:nth-child(3), .statRow>div:nth-child(4){display:none}
+    #touchControls{padding:0 10px calc(10px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)))}
+    .dpad{grid-template-columns:46px 46px 46px; grid-template-rows:46px 46px 46px; gap:5px}
+    .dpad button, .actionBtns button{background:rgba(8,22,34,.58); border-radius:12px; font-size:18px; min-width:46px; min-height:46px}
+    .actionBtns{gap:6px}
+    #doorTouch, #swingTouch, #menuTouch{width:88px; height:44px; min-height:44px; font-size:11.5px !important; line-height:1.05; padding:2px 4px}
+    #jumpTouch{width:68px; height:68px; min-width:68px; min-height:68px; font-size:13px !important; border-width:2px}
+    #toast{top:calc(54px + env(safe-area-inset-top, 0px)); font-size:12px; padding:6px 10px; max-width:92vw; white-space:normal; text-align:center}
+    #doorPrompt{top:calc(92px + env(safe-area-inset-top, 0px)); bottom:auto; font-size:14px; padding:7px 12px; max-width:94vw; white-space:normal; text-align:center; background:rgba(8,20,32,.78)}
     #overlay{align-items:flex-start; padding:64px 10px 10px}
     #overlayCard{padding:16px 16px 14px; max-height:calc(100dvh - 250px); overflow-y:auto}
     #overlayCard h1{font-size:30px}
@@ -281,10 +293,21 @@
   scene.add(sun); scene.add(sun.target);
   var fill=new THREE.DirectionalLight(0x9fd8ff,0.35); fill.position.set(-10,8,-12); scene.add(fill);
 
+  // Portrait phones see a narrow slice, so as the aspect ratio drops below
+  // 0.75 the view widens smoothly: FOV 68->80, camera 7.0->8.2 behind and
+  // 4.6->5.2 up (full effect at aspect <=0.45). Wide/desktop aspects keep
+  // the exact original framing.
+  var camBack=7.0, camUp=4.6;
   function resize(){
     var w=wrap.clientWidth||window.innerWidth, h=wrap.clientHeight||window.innerHeight;
     renderer.setSize(w,h,false);
-    camera.aspect=w/h; camera.updateProjectionMatrix();
+    camera.aspect=w/h;
+    var t=Math.max(0,Math.min(1,(0.75-camera.aspect)/0.30));
+    t=t*t*(3-2*t); // smoothstep, no jump while rotating/resizing
+    camera.fov=68+12*t;
+    camBack=7.0+1.2*t;
+    camUp=4.6+0.6*t;
+    camera.updateProjectionMatrix();
   }
   window.addEventListener('resize',resize);
 
@@ -1892,7 +1915,7 @@
       // height, derived from the player's own yaw — so it turns only when
       // the player turns with ← →. The mouse has no effect on it.
       fwdVec.set(Math.sin(yaw),0,Math.cos(yaw));
-      var desired=pos.clone(); desired.addScaledVector(fwdVec,-7.0); desired.y+=4.6;
+      var desired=pos.clone(); desired.addScaledVector(fwdVec,-camBack); desired.y+=camUp;
       if(desired.y < pos.y+0.9) desired.y=pos.y+0.9;
       if(state==='title'){
         // gentle sway from a fixed three-quarter view — frames player + first platforms, never orbits through the tower
@@ -2482,7 +2505,8 @@
                      getMenuScreen:function(){ return menuScreen; },
                      startGame:startGame, gameOver:gameOver,
                      requirePlayerName:requirePlayerName,
-                     getBest:function(){ return bestM; }};
+                     getBest:function(){ return bestM; },
+                     getCameraView:function(){ return {fov:camera.fov, aspect:camera.aspect, back:camBack, up:camUp}; }};
 
   resize();
   // initial camera
