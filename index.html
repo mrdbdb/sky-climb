@@ -959,20 +959,22 @@
   var SWORD_RANGE=2.7, SWORD_COOLDOWN_MS=450, SWORD_KNOCK=11.5, SWORD_LAUNCH=13.5;
   var SWING_ANIM_SECONDS=0.24;
   function swordSwingPose(progress){
-    // Straight-forward chop, like chopping something in front of you:
-    // the right arm raises the sword up in front (blade still pointing
-    // forward, never back over the head), chops straight down ahead of
-    // the player — tip travelling forward and down in the facing
-    // direction — then snaps back to the forward idle hold.
+    // Big straight-forward chop, like chopping something in front of
+    // you, exaggerated so it reads clearly from behind: the right arm
+    // lifts the sword high in front (hand above the shoulder, blade
+    // pointing up-and-forward, never back over the head), then the
+    // chop drives the hand and blade tip well forward and down,
+    // ending with the arm extended forward-down in front of the body
+    // (hand nowhere near the hip) before recovering to the idle hold.
     // Rotation is about X only (armY/armZ/swordZ stay 0), so there is
     // no sideways/across-body motion at all: the blade stays in the
-    // vertical plane the player is facing.
+    // vertical plane the player is facing, pointing forward throughout.
     var p=Math.max(0,Math.min(1,progress||0));
     function seg(a,b,t){ t=Math.max(0,Math.min(1,t)); t=t*t*(3-2*t); return a+(b-a)*t; }
     var armX, swordX;
-    if(p<0.30){ var t=p/0.30; armX=seg(0,-1.45,t); swordX=seg(0,0.75,t); }
-    else if(p<0.58){ var t2=(p-0.30)/0.28; armX=seg(-1.45,-0.15,t2); swordX=seg(0.75,0.45,t2); }
-    else { var t3=(p-0.58)/0.42; armX=seg(-0.15,0,t3); swordX=seg(0.45,0,t3); }
+    if(p<0.28){ var t=p/0.28; armX=seg(0,-2.55,t); swordX=seg(0,1.85,t); }
+    else if(p<0.60){ var t2=(p-0.28)/0.32; armX=seg(-2.55,-1.00,t2); swordX=seg(1.85,1.70,t2); }
+    else { var t3=(p-0.60)/0.40; armX=seg(-1.00,0,t3); swordX=seg(1.70,0,t3); }
     return {armX:armX, armY:0, armZ:0, swordX:swordX, swordZ:0};
   }
   function applySwordSwing(arm,progress){
