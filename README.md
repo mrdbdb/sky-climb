@@ -14,7 +14,7 @@ Your sword swings straight forward in a chop, blade pointing the way you face.
 You have 3 lives (hearts): a bad fall costs one and respawns you on the
 highest platform you reached; lose all 3 and the climb is over.
 Collecting a house trophy restores you to 3 lives.
-Everyone carries a **sword**: click your mouse (or tap **SWING SWORD**) for a quick
+Everyone carries a **sword**: click your mouse or press **S** (or tap **SWING SWORD**) for a quick
 straight-forward Minecraft-style chop and knock other players back and up
 into the air.
 Your player name and best height are saved on your device, and you need a
