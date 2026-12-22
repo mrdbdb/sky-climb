@@ -193,7 +193,7 @@
       <section class="menuPanel hidden" id="howPanel" aria-label="How to play">
         <div style="font-size:12px; letter-spacing:.14em; font-weight:800; color:var(--accent2);">🎮 SKY CLIMB</div>
         <h1>How to <em>play</em></h1>
-      <p>You're the little climber in the orange jacket and teal cap. Hop from platform to platform and climb as high as you can. There's a two-story house waiting for you at <b style="color:#fff;">100 meters</b>, and the same house again every 100 meters after that — <b style="color:#fff;">100 houses</b> in all, all the way up to <b style="color:#fff;">10,000 meters</b>, each with its own sign. When you're near a house door, words on your screen tell you to press <b style="color:#fff;">D</b> (or tap OPEN DOOR) to open it — the gold trophy is right inside the door — walk up and touch it to collect it and get back to <b style="color:#fff;">3 lives</b>. In multiplayer every climber gets their own colour. You also carry a <b style="color:#fff;">sword</b>: click your mouse or press <b style="color:#fff;">S</b> (or tap SWING SWORD) to swing it and knock other players flying! The tower is exactly the same every time you play, so you can learn every jump. You have <b style="color:#fff;">3 lives</b> (the hearts at the top). A bad fall costs one life and puts you back on the highest platform you reached — lose all 3 and the climb is over.</p>
+      <p>You're the little climber in the orange jacket and teal cap. Hop from platform to platform and climb as high as you can. There's a two-story house waiting for you at <b style="color:#fff;">100 meters</b>, and the same house again every 100 meters after that — <b style="color:#fff;">100 houses</b> in all, all the way up to <b style="color:#fff;">10,000 meters</b>, each with its own sign. When you're near a house door, words on your screen tell you to press <b style="color:#fff;">D</b> (or tap OPEN DOOR) to open it — the gold trophy is right inside the door — walk up and touch it to collect it and get back to <b style="color:#fff;">3 lives</b>. You also carry a <b style="color:#fff;">sword</b>: click your mouse or press <b style="color:#fff;">S</b> (or tap SWING SWORD) to swing it and knock other players flying! The tower is exactly the same every time you play, so you can learn every jump. You have <b style="color:#fff;">3 lives</b> (the hearts at the top). A bad fall costs one life and puts you back on the highest platform you reached — lose all 3 and the climb is over.</p>
       <div class="controlsGrid">
         <div><b>Walk &amp; Turn</b><br/><kbd>↑</kbd> forward &nbsp;<kbd>↓</kbd> back<br/><kbd>←</kbd> <kbd>→</kbd> turn left / right<br/><span style="opacity:.85">You walk where you face. Turn only with <kbd>←</kbd> <kbd>→</kbd>. On phone: use the D-pad — the side buttons turn you.</span></div>
         <div><b>Jump</b><br/><kbd>SPACE</kbd> to jump<br/><span style="opacity:.85">Hold <kbd>↑</kbd> to leap forward — turn with <kbd>←</kbd> <kbd>→</kbd> even in the air. On phone: hold a D-pad button with one finger and tap JUMP with another — they work at the same time. You have 3 lives: a bad fall costs a heart and respawns you on your highest platform. Lose all 3 hearts and press <kbd>SPACE</kbd> to restart with 3 fresh lives.</span></div>
@@ -378,36 +378,6 @@
   var matLeaves=new THREE.MeshStandardMaterial({color:0x2e8b57, roughness:0.9});
   var matBush=new THREE.MeshStandardMaterial({color:0x3d9a5a, roughness:0.95});
 
-  // --- Player colours: one distinct palette per multiplayer slot (0-7),
-  // derived purely from slot so a climber looks the same on every screen.
-  // Slot 0 (host / single player) is the original first-version look.
-  var PLAYER_PALETTES=[
-    {jacket:0xf06a1d, cap:0x0f8b8d, pack:0x155e52, pants:0x22304a}, // 0 orange / teal (original)
-    {jacket:0x1d6fe0, cap:0xffd23f, pack:0x123a7a, pants:0x1e2a4a}, // 1 blue / yellow
-    {jacket:0xe03131, cap:0x2563eb, pack:0x7a1616, pants:0x2a2233}, // 2 red / blue
-    {jacket:0x8b3dff, cap:0x2ee6a8, pack:0x4a1d8a, pants:0x241a3a}, // 3 purple / mint
-    {jacket:0x22b04b, cap:0xff7a1a, pack:0x0f5c2e, pants:0x1d2f22}, // 4 green / orange
-    {jacket:0xff4fa3, cap:0x7c3aed, pack:0xa11c5e, pants:0x33203a}, // 5 pink / purple
-    {jacket:0xffc914, cap:0xe03131, pack:0x9a6b00, pants:0x3a2f14}, // 6 yellow / red
-    {jacket:0x12b5cb, cap:0xff4fa3, pack:0x0b6b7a, pants:0x16303a}  // 7 cyan / pink
-  ];
-  function playerPalette(slot){
-    slot=Math.floor(+slot)||0;
-    return PLAYER_PALETTES[((slot%8)+8)%8];
-  }
-  function applyPlayerPalette(mats,slot){
-    var pal=playerPalette(slot);
-    mats.body.color.setHex(pal.jacket);
-    mats.cap.color.setHex(pal.cap);
-    mats.pack.color.setHex(pal.pack);
-    mats.leg.color.setHex(pal.pants);
-  }
-  function makePlayerMats(slot){
-    var pal=playerPalette(slot);
-    function m(c){ return new THREE.MeshStandardMaterial({color:c, roughness:STYLE_ROUGHNESS, metalness:0}); }
-    return {body:m(pal.jacket), cap:m(pal.cap), pack:m(pal.pack), leg:m(pal.pants)};
-  }
-
   // --- Player build ---
   var player=new THREE.Group();
   // legs — pivot at the hip so they swing like real legs, not spinning boxes
@@ -479,8 +449,6 @@
   cap.position.y=1.48; player.add(cap);
   var brim=addOutline(new THREE.Mesh(new THREE.BoxGeometry(0.36,0.06,0.28), capMat));
   brim.position.set(0,1.52,0.32); player.add(brim);
-  var localPlayerMats={body:bodyMat, cap:capMat, pack:packMat, leg:legMat};
-  function setLocalPlayerColor(slot){ applyPlayerPalette(localPlayerMats,slot); }
   // eyes (front +Z)
   var eyeMat=new THREE.MeshBasicMaterial({color:0x111111});
   var eyeGeo=new THREE.SphereGeometry(0.035,8,8);
@@ -2085,8 +2053,6 @@
     if(join) join.disabled=!input || (input.value||'').trim().length!==6;
   }
   function mpRenderPanel(){
-    // Own climber wears my slot colour in a room; original colours otherwise.
-    setLocalPlayerColor(mp.mode==='joined'?mp.mySlot:0);
     mpUpdateMenuButtons();
     var active=mp.mode!=='none';
     mpPanel.classList.toggle('show', active);
@@ -2127,31 +2093,30 @@
     sp.scale.set(1.9,0.48,1); sp.position.y=2.25; sp.renderOrder=20;
     return sp;
   }
-  function mpMakeRemote(name,slot){
-    // Identical build and pivots to the local climber; colours from slot palette.
-    var mats=makePlayerMats(slot);
+  function mpMakeRemote(name){
+    // Identical build, colours and pivots to the local climber.
     var grp=new THREE.Group();
     function outlined(mesh){ return addOutline(mesh); }
     function makeRemoteLeg(sideX){
       var pivot=new THREE.Group(); pivot.position.set(sideX,0.48,0);
-      var thigh=outlined(new THREE.Mesh(new THREE.BoxGeometry(0.22,0.46,0.24), mats.leg));
+      var thigh=outlined(new THREE.Mesh(new THREE.BoxGeometry(0.22,0.46,0.24), legMat));
       thigh.position.y=-0.23; thigh.castShadow=true; pivot.add(thigh);
-      var shin=outlined(new THREE.Mesh(new THREE.BoxGeometry(0.20,0.24,0.22), mats.leg));
+      var shin=outlined(new THREE.Mesh(new THREE.BoxGeometry(0.20,0.24,0.22), legMat));
       shin.position.y=-0.34; shin.castShadow=true; pivot.add(shin);
       var shoe=outlined(new THREE.Mesh(new THREE.BoxGeometry(0.24,0.11,0.38), shoeMat));
       shoe.position.set(0,-0.425,0.06); shoe.castShadow=true; pivot.add(shoe);
       grp.add(pivot); return pivot;
     }
     var rLegL=makeRemoteLeg(-0.16), rLegR=makeRemoteLeg(0.16);
-    var rBody=new THREE.Mesh(new THREE.CylinderGeometry(0.34,0.38,0.62,16), mats.body);
+    var rBody=new THREE.Mesh(new THREE.CylinderGeometry(0.34,0.38,0.62,16), bodyMat);
     rBody.position.y=0.73; rBody.castShadow=true; grp.add(rBody);
-    var rBodyTop=new THREE.Mesh(new THREE.SphereGeometry(0.34,16,12), mats.body);
+    var rBodyTop=new THREE.Mesh(new THREE.SphereGeometry(0.34,16,12), bodyMat);
     rBodyTop.position.y=1.04; rBodyTop.castShadow=true; grp.add(rBodyTop);
-    var rPack=outlined(new THREE.Mesh(new THREE.BoxGeometry(0.42,0.48,0.22), mats.pack));
+    var rPack=outlined(new THREE.Mesh(new THREE.BoxGeometry(0.42,0.48,0.22), packMat));
     rPack.position.set(0,0.78,-0.42); rPack.castShadow=true; grp.add(rPack);
     function makeRemoteArm(sideX){
       var pivot=new THREE.Group(); pivot.position.set(sideX,1.02,0);
-      var armMesh=outlined(new THREE.Mesh(new THREE.BoxGeometry(0.16,0.52,0.16), mats.body));
+      var armMesh=outlined(new THREE.Mesh(new THREE.BoxGeometry(0.16,0.52,0.16), bodyMat));
       armMesh.position.y=-0.24; armMesh.castShadow=true; pivot.add(armMesh);
       var hand=new THREE.Mesh(new THREE.SphereGeometry(0.09,10,8),
         new THREE.MeshStandardMaterial({color:0xe8b088, roughness:STYLE_ROUGHNESS, metalness:0}));
@@ -2162,9 +2127,9 @@
     var rHead=new THREE.Mesh(new THREE.SphereGeometry(0.30,20,16),
       new THREE.MeshStandardMaterial({color:0xe8b088, roughness:STYLE_ROUGHNESS, metalness:0}));
     rHead.position.y=1.42; rHead.castShadow=true; grp.add(rHead);
-    var rCap=new THREE.Mesh(new THREE.SphereGeometry(0.315,20,10,0,Math.PI*2,0,Math.PI*0.55), mats.cap);
+    var rCap=new THREE.Mesh(new THREE.SphereGeometry(0.315,20,10,0,Math.PI*2,0,Math.PI*0.55), capMat);
     rCap.position.y=1.48; grp.add(rCap);
-    var rBrim=outlined(new THREE.Mesh(new THREE.BoxGeometry(0.36,0.06,0.28), mats.cap));
+    var rBrim=outlined(new THREE.Mesh(new THREE.BoxGeometry(0.36,0.06,0.28), capMat));
     rBrim.position.set(0,1.52,0.32); grp.add(rBrim);
     [-0.11,0.11].forEach(function(ex){
       var eye=new THREE.Mesh(new THREE.SphereGeometry(0.035,8,8),
@@ -2172,21 +2137,16 @@
       eye.position.set(ex,1.46,0.27); grp.add(eye);
     });
     grp.add(mpNameSprite(name));
-    grp.userData={legL:rLegL,legR:rLegR,armL:rArmL,armR:rArmR,mats:mats,slot:Math.floor(+slot)||0};
+    grp.userData={legL:rLegL,legR:rLegR,armL:rArmL,armR:rArmR};
     grp.visible=false;
     scene.add(grp);
     return grp;
   }
-  function mpEnsureRemote(id,name,slot){
-    slot=Math.floor(+slot)||0;
+  function mpEnsureRemote(id,name){
     if(!mp.remotes[id]){
-      mp.remotes[id]={mesh:mpMakeRemote(name,slot), sx:0,sy:0.28,sz:0,vx:0,vy:0,vz:0,
+      mp.remotes[id]={mesh:mpMakeRemote(name), sx:0,sy:0.28,sz:0,vx:0,vy:0,vz:0,
         tyaw:Math.PI,seen:0,seq:-1,phase:0,blend:0,grounded:true,playing:false,bob:0,baseY:0.28,swingT:0};
       mp.remotes[id].mesh.position.set(0,0.28,0);
-    } else if(mp.remotes[id].mesh.userData.slot!==slot){
-      // Same climber, new slot (e.g. rejoin): colour follows the slot.
-      mp.remotes[id].mesh.userData.slot=slot;
-      applyPlayerPalette(mp.remotes[id].mesh.userData.mats,slot);
     }
     return mp.remotes[id];
   }
@@ -2204,7 +2164,7 @@
   function mpClamp(v,lo,hi){ v=+v||0; return Math.max(lo,Math.min(hi,v)); }
   function mpApplyPacket(a,id,name){
     if(!Array.isArray(a)||a[0]!==1||!id||id===mp.myId) return false;
-    var r=mpEnsureRemote(id,name||'Climber',+a[1]||0), seq=+a[2]||0;
+    var r=mpEnsureRemote(id,name||'Climber'), seq=+a[2]||0;
     if(r.seq>=0 && seq<=r.seq && r.seq-seq<500000000) return false; // stale / reordered
     r.seq=seq;
     r.sx=mpClamp(a[3],-45,45); r.sy=mpClamp(a[4],-10,7300); r.sz=mpClamp(a[5],-45,45);
